@@ -1,0 +1,17 @@
+/target/
+/.idea/
+/.settings/
+/.classpath
+/.project
+*.iml
+.vscode/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+
+# Nunca subir secretos al repositorio
+.env.local
+.env
+*.log

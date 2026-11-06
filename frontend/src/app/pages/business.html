@@ -1,0 +1,14 @@
+<div class="page-head"><div><span class="eyebrow">CONFIGURACIÓN</span><h1>Datos del gimnasio</h1><p></p></div></div>
+<section class="panel business-panel"><div class="panel-head"><div><h2>Información comercial</h2><p class="muted">Aparecerá en los próximos comprobantes.</p></div></div>
+<div class="alert error" role="alert" *ngIf="error()">{{error()}}</div><div class="alert success" role="status" *ngIf="notice()">{{notice()}}</div>
+<form *ngIf="!loading()" #businessForm="ngForm" (ngSubmit)="save()"><div class="form-grid">
+<div><label for="b-name">Nombre comercial</label><input id="b-name" name="nombreComercial" [(ngModel)]="profile.nombreComercial" required maxlength="150"></div>
+<div><label for="b-social">Razón social</label><input id="b-social" name="razonSocial" [(ngModel)]="profile.razonSocial" maxlength="180"></div>
+<div><label for="b-ruc">RUC (solo si existe)</label><input id="b-ruc" name="ruc" [(ngModel)]="profile.ruc" pattern="[0-9]{13}" maxlength="13" inputmode="numeric" placeholder="13 dígitos"></div>
+<div><label for="b-phone">Teléfono</label><input id="b-phone" name="telefono" [(ngModel)]="profile.telefono" maxlength="30"></div>
+<div><label for="b-province">Provincia</label><input id="b-province" name="provincia" [(ngModel)]="profile.provincia" maxlength="100"></div>
+<div><label for="b-city">Ciudad</label><input id="b-city" name="ciudad" [(ngModel)]="profile.ciudad" maxlength="120"></div>
+<div class="form-span"><label for="b-address">Dirección de establecimiento</label><input id="b-address" name="direccion" [(ngModel)]="profile.direccion" maxlength="240"></div>
+<div class="form-span"><label for="b-email">Correo de contacto</label><input id="b-email" name="correo" [(ngModel)]="profile.correo" type="email" email maxlength="254"></div></div>
+<div class="modal-footer"><button class="btn btn-primary" [disabled]="businessForm.invalid||saving()">{{saving()?'Guardando…':'Guardar información'}}</button></div></form></section>
+<section class="panel" style="margin-top:18px"><h3>Información sobre los comprobantes</h3><p class="muted">Los comprobantes de GymFlow acreditan pagos registrados en el gimnasio. No reemplazan una factura electrónica autorizada por el SRI.</p></section>

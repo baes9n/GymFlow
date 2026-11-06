@@ -1,0 +1,12 @@
+<div class="page-head"><div><h1>Evaluaciones</h1></div><a routerLink="/sistema/alimentacion" class="btn btn-soft">Mi plan alimenticio</a></div>
+<div class="alert error" role="alert" *ngIf="error()">{{error()}}</div>
+<section *ngIf="!loading()&&!isPremium" class="panel"><div class="empty-state"><strong>Disponible con Premium</strong><p>Con Premium recibirás evaluaciones de tu entrenador y un plan alimenticio semanal.</p><a routerLink="/sistema/planes" class="btn btn-primary">Ver membresías</a></div></section>
+<section *ngIf="!loading()&&isPremium" class="panel"><div class="panel-head"><h2>Mis evaluaciones</h2><span class="pill">Premium</span></div>
+<div class="premium-attentions" *ngIf="evaluations.length"><div class="premium-attention" *ngFor="let a of evaluations" [class.gf-notif-focus]="a.id===selectedAttentionId" [attr.id]="'cita-'+a.id"><ng-container *ngIf="a.tipo==='EVALUACION'"><div><strong>Evaluación de seguimiento</strong><small>{{a.entrenadorNombre}} · {{a.fecha|date:'dd MMM yyyy HH:mm'}}</small><p *ngIf="a.notas">{{a.notas}}</p></div></ng-container></div></div>
+<div *ngIf="!evaluations.length" class="empty-state"><strong>Aún no hay evaluaciones registradas</strong><p>Tu entrenador registrará las evaluaciones que realice contigo.</p></div></section>
+
+<section *ngIf="!loading()&&isPremium" class="panel" style="margin-top:18px"><div class="panel-head"><h2>Mis sesiones personales</h2><span class="pill">{{sessions.length}} sesiones</span></div>
+ <div class="premium-attentions" *ngIf="sessions.length"><article class="premium-attention" *ngFor="let a of sessions" [class.gf-notif-focus]="a.id===selectedAttentionId" [attr.id]="'cita-'+a.id">
+ <div><strong>Sesión con {{a.entrenadorNombre}}</strong><small>{{a.fecha|date:'dd/MM/yyyy HH:mm'}} · {{a.estado}}</small><p *ngIf="a.notas">{{a.notas}}</p></div></article></div>
+ <div *ngIf="!sessions.length" class="empty-state"><p>Todavía no tienes sesiones personales registradas.</p></div>
+</section>

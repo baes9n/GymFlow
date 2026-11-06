@@ -1,0 +1,109 @@
+<div class="gf-accessibility-ui">
+  <ng-container *ngIf="accessibility.open()">
+    <button type="button" class="gf-a11y-backdrop" (click)="close()" tabindex="-1" aria-label="Cerrar panel de accesibilidad"></button>
+    <aside id="gf-accessibility-dialog" class="gf-a11y-panel" role="dialog" aria-modal="true"
+      aria-labelledby="gf-a11y-heading" aria-describedby="gf-a11y-description" gfModalFocus tabindex="-1">
+      <header class="gf-a11y-head">
+        <div class="gf-a11y-head-icon" aria-hidden="true">Aa</div>
+        <div class="gf-a11y-head-text">
+          <span class="gf-a11y-kicker">GYMFLOW / AJUSTES</span>
+          <h2 id="gf-a11y-heading">Accesibilidad</h2>
+          <p id="gf-a11y-description">Adapta la experiencia a tu manera.</p>
+        </div>
+        <button type="button" class="gf-a11y-close" (click)="close()" aria-label="Cerrar ajustes">×</button>
+      </header>
+
+      <div class="gf-a11y-scroll">
+        <section class="gf-a11y-section gf-a11y-primary-options" aria-labelledby="gf-a11y-theme-heading">
+          <h3 id="gf-a11y-theme-heading">Apariencia</h3>
+          <p>Elige cómo quieres ver GymFlow.</p>
+          <div class="gf-a11y-choice-group" role="group" aria-label="Tema visual">
+            <button type="button" [class.is-active]="!accessibility.settings().darkMode" [attr.aria-pressed]="!accessibility.settings().darkMode" (click)="set('darkMode', false)">☀ Claro</button>
+            <button type="button" [class.is-active]="accessibility.settings().darkMode" [attr.aria-pressed]="accessibility.settings().darkMode" (click)="set('darkMode', true)">☾ Oscuro</button>
+          </div>
+        </section>
+        <section class="gf-a11y-section" aria-labelledby="gf-a11y-voice-heading">
+          <h3 id="gf-a11y-voice-heading">Lectura por voz</h3>
+          <p>Al activar esta opción, mantén el puntero sobre un texto para escucharlo. También funciona al enfocar enlaces o botones con Tab.</p>
+          <button type="button" class="gf-a11y-option" [attr.aria-pressed]="accessibility.settings().speechOnHover" [disabled]="!speech.supported" (click)="toggleSpeech()">
+            <span><b>Leer al apuntar</b><small>{{speech.supported ? 'Lectura contextual al mantener el cursor.' : 'La síntesis de voz no está disponible aquí.'}}</small></span>
+            <span class="gf-a11y-switch" aria-hidden="true"></span>
+          </button>
+          <div class="gf-a11y-voice-controls" *ngIf="accessibility.settings().speechOnHover">
+            <label for="gf-a11y-voice-rate">Velocidad de lectura: {{accessibility.settings().speechRate | number:'1.2-2'}}×</label>
+            <input type="range" id="gf-a11y-voice-rate" min="0.75" max="1.25" step="0.05" [value]="accessibility.settings().speechRate" (input)="setSpeechRate(+$any($event.target).value)">
+            <div class="gf-a11y-voice-buttons"><button class="gf-a11y-stop" type="button" (click)="speech.example()">Escuchar ejemplo</button><button class="gf-a11y-stop" type="button" (click)="speech.stop()">Detener lectura</button></div>
+          </div>
+          <p class="gf-a11y-voice-status" role="status" aria-live="polite" *ngIf="speech.message()">{{speech.message()}}</p>
+          <p class="gf-a11y-voice-note">Lee títulos y tarjetas con sus datos asociados, pronunciando importes y fechas en español. Omite contraseñas, códigos y valores de formularios. Las voces disponibles dependen del navegador y sistema.</p>
+        </section>
+        <section class="gf-a11y-section" aria-labelledby="gf-a11y-size-heading">
+          <h3 id="gf-a11y-size-heading">Tamaño de la interfaz</h3>
+          <p>Amplía textos y controles juntos, sin depender del zoom del navegador.</p>
+          <div class="gf-a11y-choice-group gf-a11y-size-options" role="group" aria-label="Escala de interfaz">
+            <button *ngFor="let scale of sizeOptions" type="button" [class.is-active]="accessibility.settings().scale === scale"
+              [attr.aria-pressed]="accessibility.settings().scale === scale" (click)="set('scale', scale)">{{scale}}%</button>
+          </div>
+        </section>
+
+        <section class="gf-a11y-section" aria-labelledby="gf-a11y-spacing-heading">
+          <h3 id="gf-a11y-spacing-heading">Espaciado de lectura</h3>
+          <p>Ajusta la separación entre líneas, letras y palabras.</p>
+          <div class="gf-a11y-choice-group" role="group" aria-label="Espaciado de texto">
+            <button *ngFor="let option of spacingOptions" type="button" [class.is-active]="accessibility.settings().spacing === option.value"
+              [attr.aria-pressed]="accessibility.settings().spacing === option.value" (click)="set('spacing', option.value)">{{option.label}}</button>
+          </div>
+        </section>
+
+        <section class="gf-a11y-section" aria-labelledby="gf-a11y-visual-heading">
+          <h3 id="gf-a11y-visual-heading">Lectura y contraste</h3>
+          <div class="gf-a11y-switches">
+            <button type="button" class="gf-a11y-option" [attr.aria-pressed]="accessibility.settings().highContrast" (click)="toggle('highContrast')">
+              <span><b>Contraste reforzado</b><small>Oscurece textos secundarios y destaca bordes.</small></span><span class="gf-a11y-switch" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="gf-a11y-option" [attr.aria-pressed]="accessibility.settings().readableFont" (click)="toggle('readableFont')">
+              <span><b>Tipografía sencilla</b><small>Utiliza una letra uniforme y fácil de reconocer.</small></span><span class="gf-a11y-switch" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="gf-a11y-option" [attr.aria-pressed]="accessibility.settings().underlineLinks" (click)="toggle('underlineLinks')">
+              <span><b>Subrayar enlaces</b><small>Distingue los enlaces sin depender solo del color.</small></span><span class="gf-a11y-switch" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="gf-a11y-option" [attr.aria-pressed]="accessibility.settings().hideDecorativeImages" (click)="toggle('hideDecorativeImages')">
+              <span><b>Reducir imágenes decorativas</b><small>Simplifica la portada sin ocultar códigos QR ni fotos de perfil.</small></span><span class="gf-a11y-switch" aria-hidden="true"></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="gf-a11y-section" aria-labelledby="gf-a11y-interaction-heading">
+          <h3 id="gf-a11y-interaction-heading">Navegación y movimiento</h3>
+          <div class="gf-a11y-switches">
+            <button type="button" class="gf-a11y-option" [attr.aria-pressed]="accessibility.settings().strongFocus" (click)="toggle('strongFocus')">
+              <span><b>Foco de teclado reforzado</b><small>Resalta el control activo al usar Tab.</small></span><span class="gf-a11y-switch" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="gf-a11y-option" [attr.aria-pressed]="accessibility.settings().reduceMotion" (click)="toggle('reduceMotion')">
+              <span><b>Reducir animaciones</b><small>Desactiva transiciones, desplazamientos y efectos.</small></span><span class="gf-a11y-switch" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="gf-a11y-option" [attr.aria-pressed]="accessibility.settings().largeTargets" (click)="toggle('largeTargets')">
+              <span><b>Controles más grandes</b><small>Aumenta el área pulsable de botones y navegación.</small></span><span class="gf-a11y-switch" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="gf-a11y-option" [attr.aria-pressed]="accessibility.settings().largeCursor" (click)="toggle('largeCursor')">
+              <span><b>Puntero grande</b><small>Mayor visibilidad del cursor en equipos de escritorio.</small></span><span class="gf-a11y-switch" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="gf-a11y-option" [attr.aria-pressed]="accessibility.settings().readingGuide" (click)="toggle('readingGuide')">
+              <span><b>Guía de lectura</b><small>Destaca una franja alrededor del puntero.</small></span><span class="gf-a11y-switch" aria-hidden="true"></span>
+            </button>
+          </div>
+        </section>
+        <div class="gf-a11y-help">
+          <strong>Atajos útiles</strong>
+          <p><kbd>Alt</kbd> + <kbd>Mayús</kbd> + <kbd>A</kbd> para abrir el panel. <kbd>Tab</kbd> para navegar y <kbd>Esc</kbd> para cerrar.</p>
+          <button type="button" (click)="jumpToContent()">Saltar al contenido principal</button>
+        </div>
+      </div>
+      <footer class="gf-a11y-footer">
+        <span>Los ajustes se guardan en este navegador.</span>
+        <button type="button" (click)="reset()" class="gf-a11y-reset">Restablecer todo</button>
+      </footer>
+    </aside>
+  </ng-container>
+  <div class="gf-a11y-reading-ruler" aria-hidden="true"></div>
+</div>

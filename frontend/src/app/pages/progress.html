@@ -1,0 +1,114 @@
+<div class="page-head">
+  <div><h1>Mi progreso</h1><p>Tu plan y tus entrenamientos completados.</p></div>
+
+</div>
+<div *ngIf="error()" class="alert error" role="alert">{{error()}}</div>
+<div *ngIf="notice()" class="alert success" role="status">{{notice()}}</div>
+<div *ngIf="loading()" class="loading-state">Cargando entrenamientos…</div>
+<ng-container *ngIf="!loading() && auth.role()==='CLIENTE'">
+  <section class="panel workout-flow" *ngIf="active as current">
+    <div class="workout-flow-title">
+      <div><span class="pill">En curso</span><h2>{{current.nombreRutina}}</h2></div>
+      <span class="workout-tip">Sigue tu plan; guarda el móvil y entrena.</span>
+    </div>
+    <ng-container *ngIf="current.series.length===0">
+      <p class="workout-short-help">Tu entrenador ya definió las series, repeticiones y cargas. No tienes que registrar cada serie.</p>
+      <div class="workout-exercise-list" *ngIf="activeExercises.length">
+        <div class="workout-exercise" *ngFor="let exercise of activeExercises;let index=index" [class.workout-omitted]="isOmitted(exercise.id)">
+          <span class="workout-step">{{index+1}}</span>
+          <div class="workout-exercise-text">
+            <strong>{{exercise.nombreEjercicio}}</strong>
+            <span>{{exercise.seriesObjetivo}} series × {{exercise.repsObjetivo}} repeticiones · {{exercise.cargaObjetivoKg ?? 0}} kg <span *ngIf="exercise.descansoSeg">· {{exercise.descansoSeg}} s de descanso</span></span>
+            <small *ngIf="exercise.notas">{{exercise.notas}}</small>
+            <gf-video-reference [url]="exercise.videoUrl" [name]="exercise.nombreEjercicio" />
+            <div *ngIf="isOmitted(exercise.id)" class="gf-exception-note">
+              <label [for]="'exception-note-'+exercise.id">¿Qué ocurrió con este ejercicio?</label>
+              <textarea [id]="'exception-note-'+exercise.id" [name]="'exception-note-'+exercise.id" [ngModel]="notes[exercise.id] || ''" (ngModelChange)="notes[exercise.id]=$event" rows="2" maxlength="500" placeholder="Ej.: Sentí molestias en la rodilla y usé menos peso."></textarea>
+              <small>Escribe una explicación breve para tu entrenador.</small>
+            </div>
+          </div>
+          <button type="button" class="workout-exception" [class.is-omitted]="isOmitted(exercise.id)"
+                  [attr.aria-pressed]="isOmitted(exercise.id)" [disabled]="saving()" (click)="toggleOmitted(exercise.id)"
+                  [attr.aria-label]="isOmitted(exercise.id)?'Marcar '+exercise.nombreEjercicio+' como realizado según el plan':'Marcar '+exercise.nombreEjercicio+' como no completado según el plan'">
+            {{isOmitted(exercise.id)?'No según plan':'✓ Según plan'}}
+          </button>
+        </div>
+      </div>
+      <div class="workout-empty" *ngIf="!activeExercises.length" role="status">
+        No se pudo cargar el plan de esta sesión. Actualiza la página; si continúa, contacta a tu entrenador.
+      </div>
+      <div class="workout-finish">
+        <div><strong>{{completedExerciseCount}} de {{activeExercises.length}} ejercicios</strong>
+          <small>Confirma solo lo que cumpliste según lo indicado. Si cambiaste las cargas o repeticiones, marca «No según plan».</small></div>
+        <button class="btn btn-primary workout-finish-btn" type="button"
+                [disabled]="saving()||!notesValid||completedExerciseCount===0||activeExercises.length===0"
+                (click)="finishPlanned()">{{saving()?'Guardando…':'✓ Terminé mi entrenamiento'}}</button>
+      </div>
+    </ng-container>
+    <ng-container *ngIf="current.series.length>0">
+      <p class="muted">Esta sesión contiene series registradas antes de la actualización.</p>
+      <div class="workout-finish"><strong>{{current.series.length}} series guardadas</strong>
+        <button class="btn btn-primary workout-finish-btn" [disabled]="saving()" (click)="finishLegacy()">Terminar sesión</button>
+      </div>
+    </ng-container>
+    <button type="button" class="workout-cancel" [disabled]="saving()" (click)="cancel()">No entrené, cancelar sesión</button>
+  </section>
+  <div class="stat-grid">
+    <div class="stat-card"><span class="stat-label">Entrenamientos realizados</span><strong>{{completedCount}}</strong></div>
+    <div class="stat-card"><span class="stat-label">Sesiones registradas</span><strong>{{sessions().length}}</strong></div>
+    <div class="stat-card"><span class="stat-label">Mediciones personales</span><strong>{{measures().length}}</strong></div>
+  </div>
+  <div class="split-grid">
+    <section class="panel">
+      <div class="panel-head"><h2>Evolución de peso</h2><button class="btn btn-soft btn-small" (click)="error.set('');showMeasure=true">Añadir medida</button></div>
+      <div *ngIf="measureBars.length" class="bars"><div *ngFor="let b of measureBars" class="bar-col"><b>{{b.weight}} kg</b><div class="bar" [style.height.%]="b.height"></div><small>{{b.label}}</small></div></div>
+      <div class="empty-state" *ngIf="!measureBars.length"><strong>Sin mediciones</strong><p>Puedes registrar tu peso cuando quieras.</p></div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Actividad reciente</h2><button type="button" class="btn btn-outline btn-small" (click)="openHistory()">Todo el historial</button></div>
+      <div class="compact-list" *ngIf="sessions().length">
+        <button type="button" class="compact-item gf-session-link" *ngFor="let s of sessions().slice(0,8)" (click)="openSessionDetail(s.id)" [attr.aria-label]="'Ver detalles de '+s.nombreRutina">
+          <span class="avatar-soft">✓</span><div class="fill"><strong>{{s.nombreRutina}}</strong>
+            <small>{{s.iniciadaEn | date:'dd MMM yyyy'}} · {{s.modoRegistro==='PLAN_CONFIRMADO'?'Según plan confirmado':s.series.length+' series registradas'}}</small>
+          </div><span class="pill" [class.inactive]="s.estado!=='COMPLETADA'">{{s.estado==='COMPLETADA'?'Terminado':s.estado==='EN_CURSO'?'En curso':'Cancelado'}}</span><span aria-hidden="true">›</span>
+        </button>
+      </div>
+      <div class="empty-state" *ngIf="!sessions().length"><strong>Aún no has entrenado</strong><p>Selecciona una rutina para comenzar.</p><a routerLink="/sistema/rutinas" class="btn btn-soft">Ver entrenamientos</a></div>
+    </section>
+  </div>
+</ng-container>
+<div class="modal-backdrop" *ngIf="showMeasure" (click)="showMeasure=false">
+  <section gfModalFocus tabindex="-1" class="modal" role="dialog" aria-modal="true" aria-labelledby="measure-title" (click)="$event.stopPropagation()">
+    <div class="modal-top"><h2 id="measure-title">Registrar medición</h2><button class="modal-close" (click)="showMeasure=false" aria-label="Cerrar">×</button></div>
+    <div class="alert error" *ngIf="error()" role="alert">{{error()}}</div>
+    <form #mf="ngForm" (ngSubmit)="measure()"><div class="form-grid">
+      <div><label for="peso">Peso (kg)</label><input type="number" id="peso" name="peso" [(ngModel)]="form.pesoKg" min="0.01" max="500" step="0.01"></div>
+      <div><label for="altura">Altura (cm)</label><input type="number" id="altura" name="altura" [(ngModel)]="form.alturaCm" min="0.01" max="300" step="0.1"></div>
+      <div><label for="cintura">Cintura (cm)</label><input type="number" id="cintura" name="cintura" [(ngModel)]="form.cinturaCm" min="0.01" max="300" step="0.1"></div>
+      <div class="form-span"><label for="obs">Notas personales (opcional)</label><textarea id="obs" name="notas" [(ngModel)]="form.observacion" maxlength="500" rows="2"></textarea></div>
+    </div><div class="modal-footer"><button type="button" class="btn btn-outline" (click)="showMeasure=false">Cancelar</button>
+      <button type="submit" class="btn btn-primary" [disabled]="saving()||mf.invalid||(!form.pesoKg&&!form.alturaCm&&!form.cinturaCm)">Guardar medida</button>
+    </div></form>
+  </section>
+</div>
+
+<div class="modal-backdrop" *ngIf="sessionDetail() as detail" (click)="sessionDetail.set(null)">
+  <section gfModalFocus tabindex="-1" class="modal wide gf-session-dialog" role="dialog" aria-modal="true" aria-label="Detalle de entrenamiento" (click)="$event.stopPropagation()">
+    <div class="modal-top"><div><h2>{{detail.sesion.nombreRutina}}</h2><p class="helper-text">{{detail.sesion.iniciadaEn|date:'dd MMM yyyy, HH:mm'}} · {{detail.sesion.estado}}</p></div><button class="modal-close" type="button" aria-label="Cerrar" (click)="sessionDetail.set(null)">×</button></div>
+    <div class="gf-session-details">
+      <article *ngFor="let e of detail.ejercicios" class="gf-session-exercise">
+        <div class="gf-session-exercise-top"><strong>{{e.orden}}. {{e.ejercicio}}</strong><span class="pill" [class.inactive]="!e.segunPlan">{{detail.sesion.estado==='EN_CURSO'?'Pendiente':e.segunPlan?'Según plan':e.seriesRegistradas?'Registrado manualmente':'No según plan'}}</span></div>
+        <small>{{e.seriesObjetivo}} series × {{e.repsObjetivo}} rep · {{e.cargaObjetivoKg ?? 0}} kg · {{e.descansoSeg}} s descanso</small>
+        <p *ngIf="e.indicaciones">{{e.indicaciones}}</p>
+        <p *ngIf="e.observacion" class="gf-exception-highlight"><strong>Observación:</strong> {{e.observacion}}</p>
+        <div *ngIf="detail.sesion.modoRegistro==='MANUAL' && e.seriesRegistradas > 0" class="gf-actual-sets">
+          <ng-container *ngFor="let serie of detail.sesion.series"><small *ngIf="serie.rutinaEjercicioId===e.rutinaEjercicioId">Serie {{serie.numeroSerie}}: {{serie.repeticiones}} repeticiones · {{serie.cargaKg}} kg</small></ng-container>
+        </div>
+        <gf-video-reference [url]="e.videoUrl" [name]="e.ejercicio" />
+      </article>
+      <p *ngIf="detail.sesion.notas" class="helper-text">Resumen: {{detail.sesion.notas}}</p>
+    </div>
+  </section>
+</div>
+
+<div class="modal-backdrop" *ngIf="historyOpen" (click)="historyOpen=false"><section gfModalFocus tabindex="-1" class="modal wide gf-session-dialog" role="dialog" aria-modal="true" aria-label="Historial completo de entrenamientos" (click)="$event.stopPropagation()"><div class="modal-top"><h2>Historial de entrenamientos</h2><button type="button" class="modal-close" aria-label="Cerrar historial" (click)="historyOpen=false">×</button></div><div class="gf-session-details"><button *ngFor="let s of history()?.content" class="compact-item gf-session-link" type="button" (click)="openSessionDetail(s.id)"><span class="fill"><strong>{{s.nombreRutina}}</strong><small>{{s.iniciadaEn | date:'dd MMM yyyy, HH:mm'}}</small></span><span class="pill">{{s.estado}}</span><span aria-hidden="true">›</span></button><p *ngIf="!history()?.content?.length" class="helper-text">Aún no hay sesiones.</p></div><div class="gf-table-footer"><span>{{history()?.totalElements||0}} sesiones</span><div class="toolbar"><button type="button" class="btn btn-outline btn-small" [disabled]="historyPage===0" (click)="changeHistory(-1)">Anterior</button><span>{{historyPage+1}} / {{history()?.totalPages||1}}</span><button type="button" class="btn btn-outline btn-small" [disabled]="historyPage+1 >= (history()?.totalPages||1)" (click)="changeHistory(1)">Siguiente</button></div></div></section></div>

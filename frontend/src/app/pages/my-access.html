@@ -1,0 +1,17 @@
+<div class="page-head"><div><span class="eyebrow">ACCESO</span><h1>Mi código QR</h1><p>Preséntalo en la terminal al llegar al gimnasio.</p></div><a class="btn btn-outline" routerLink="/sistema/asistencias">Mis asistencias</a></div>
+<div class="qr-layout">
+  <section class="panel qr-ticket" aria-labelledby="qr-heading">
+    <div class="qr-ticket-header"><span class="qr-brand">gymflow<span class="brand-dot">.</span></span><span class="pill">Acceso personal</span></div>
+    <h2 id="qr-heading">{{credential()?'Listo para entrenar':'Acceso a tu gimnasio'}}</h2>
+    <div class="qr-image-wrap" [class.qr-expired]="seconds()===0 && !!credential()">
+      <img *ngIf="credential() && seconds()>0" [src]="qrSrc" alt="Código QR de acceso temporal para escanear en la entrada" width="280" height="280" />
+      <div *ngIf="loading() && !credential()" class="qr-placeholder">Preparando tu acceso…</div>
+      <div *ngIf="credential() && seconds()===0" class="qr-placeholder">Renovando código…</div>
+      <div *ngIf="!credential() && !loading()" class="qr-placeholder"><span>Sin código activo</span><p>{{message()}}</p></div>
+    </div>
+    <div class="qr-countdown" *ngIf="credential()"><span class="qr-pulse"></span> Se renueva en <strong>{{seconds()}} s</strong></div>
+    <button *ngIf="!credential() && !loading()" type="button" class="btn btn-outline" (click)="generate()">Reintentar</button>
+    <p class="muted qr-disclaimer">Código individual, temporal y válido para un solo ingreso.</p>
+  </section>
+  <aside class="qr-instructions"><h2>Cómo ingresar</h2><ol><li>Abre esta pantalla cuando estés en la entrada.</li><li>Acerca tu código a la cámara de la terminal.</li><li>Espera la confirmación de acceso.</li></ol><div class="qr-help"><strong>¿No funciona tu código?</strong><p>Comprueba que tu membresía esté vigente o solicita ayuda en recepción.</p><a routerLink="/sistema/planes">Ver mi membresía →</a></div></aside>
+</div>

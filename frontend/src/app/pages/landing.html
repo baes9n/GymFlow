@@ -1,0 +1,178 @@
+<div class="gf-home" id="arriba">
+  <a class="gf-home__skip" href="#contenido" (click)="goToSection($event, 'contenido')">Saltar al contenido</a>
+
+  <header class="gf-home__header">
+    <div class="gf-home__wrap gf-home__navrow">
+      <a href="#arriba" class="gf-home__logo" aria-label="GymFlow · Volver al inicio de la página" (click)="goToSection($event, 'arriba')">
+        <span class="gf-home__logo-mark" aria-hidden="true"><span>G</span><i></i></span>
+        <span class="gf-home__logo-word">gymflow<span>.</span></span>
+      </a>
+
+      <nav class="gf-home__desktop-nav" aria-label="Navegación principal">
+        <a href="#experiencia" (click)="goToSection($event, 'experiencia')">La experiencia</a>
+        <a href="#acompanamiento" (click)="goToSection($event, 'acompanamiento')">Tu entrenamiento</a>
+        <a href="#membresias" (click)="goToSection($event, 'membresias')">Membresías</a>
+      </nav>
+
+      <div class="gf-home__nav-actions">
+        <gf-accessibility-trigger [iconOnly]="true" />
+        <a routerLink="/ingresar" class="gf-home__login">Iniciar sesión</a>
+        <a routerLink="/registro" class="gf-home__button gf-home__button--lime gf-home__nav-cta">Únete a GymFlow <span aria-hidden="true">↗</span></a>
+        <button type="button" class="gf-home__menu-toggle" aria-label="Abrir o cerrar menú" aria-controls="gf-home-mobile-nav" [attr.aria-expanded]="menuOpen()" (click)="toggleMenu()">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <nav *ngIf="menuOpen()" id="gf-home-mobile-nav" class="gf-home__mobile-nav" aria-label="Navegación móvil">
+      <a href="#experiencia" (click)="goToSection($event, 'experiencia')">La experiencia <span aria-hidden="true">↗</span></a>
+      <a href="#acompanamiento" (click)="goToSection($event, 'acompanamiento')">Tu entrenamiento <span aria-hidden="true">↗</span></a>
+      <a href="#membresias" (click)="goToSection($event, 'membresias')">Membresías <span aria-hidden="true">↗</span></a>
+      <a routerLink="/ingresar" (click)="closeMenu()">Iniciar sesión <span aria-hidden="true">↗</span></a>
+      <a routerLink="/registro" class="gf-home__mobile-signup" (click)="closeMenu()">Crear mi cuenta <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="contenido" tabindex="-1">
+    <section class="gf-home__hero" aria-labelledby="gf-hero-title">
+      <img class="gf-home__hero-image" src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&amp;fit=crop&amp;w=2000&amp;q=85" alt="Zona de entrenamiento con equipamiento de fuerza en el gimnasio" fetchpriority="high" decoding="async">
+      <div class="gf-home__hero-shade" aria-hidden="true"></div>
+      <div class="gf-home__wrap gf-home__hero-content">
+        <div class="gf-home__hero-main">
+          <p class="gf-home__kicker gf-home__kicker--light"><span class="gf-home__kicker-dot"></span> EL SIGUIENTE PASO ES TUYO</p>
+          <h1 id="gf-hero-title">NO ESPERES<br>EL CAMBIO.<br><em>ENTRÉNALO.</em></h1>
+          <p class="gf-home__hero-lead">Cada repetición cuenta. Cada día suma. Encuentra tu ritmo, entrena con propósito y disfruta de todo lo que eres capaz de lograr.</p>
+          <div class="gf-home__hero-buttons">
+            <a routerLink="/registro" class="gf-home__button gf-home__button--lime gf-home__button--large">Empieza tu camino <span aria-hidden="true">↗</span></a>
+            <a href="#experiencia" (click)="goToSection($event, 'experiencia')" class="gf-home__button gf-home__button--glass gf-home__button--large">Descubre más <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+        <div class="gf-home__hero-bottom">
+          <span>FUERZA <span aria-hidden="true">/</span> DISCIPLINA <span aria-hidden="true">/</span> BIENESTAR</span>
+          <a href="#experiencia" (click)="goToSection($event, 'experiencia')" class="gf-home__scroll" aria-label="Desplazarse a la experiencia">DESLIZA PARA EXPLORAR <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <span class="gf-home__hero-side" aria-hidden="true">GYMFLOW · MAKE YOUR MOVE</span>
+    </section>
+
+    <section class="gf-home__marquee" aria-label="Nuestra filosofía">
+      <div class="gf-home__marquee-track" aria-hidden="true">
+        <span>MUÉVETE CON PROPÓSITO</span><b>✳</b><span>HAZLO POR TI</span><b>✳</b><span>SUPERA TUS LÍMITES</span><b>✳</b><span>MUÉVETE CON PROPÓSITO</span><b>✳</b>
+      </div>
+    </section>
+
+    <section class="gf-home__intro gf-home__wrap gf-home__section" id="experiencia" aria-labelledby="gf-intro-title">
+      <div class="gf-home__intro-left">
+        <p class="gf-home__kicker"><span class="gf-home__kicker-line"></span> ESTO ES GYMFLOW</p>
+        <h2 id="gf-intro-title">MÁS QUE IR<br>AL GIMNASIO.<br><span>VOLVER A TI.</span></h2>
+      </div>
+      <div class="gf-home__intro-right">
+        <p>Sabemos que el cambio no llega de la noche a la mañana. Se construye con pequeñas decisiones, buenos entrenamientos y personas que te acompañan.</p>
+        <p>En GymFlow, tu experiencia va más allá de una membresía: tienes un lugar para entrenar, organizar tus objetivos y reconocer cada avance.</p>
+        <a href="#acompanamiento" (click)="goToSection($event, 'acompanamiento')" class="gf-home__text-link">Conoce lo que te espera <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="gf-home__experiences gf-home__wrap gf-home__section" id="acompanamiento" aria-labelledby="gf-experiences-title">
+      <div class="gf-home__section-head">
+        <div>
+          <p class="gf-home__kicker"><span class="gf-home__kicker-line"></span> UNA EXPERIENCIA COMPLETA</p>
+          <h2 id="gf-experiences-title">TODO LO QUE NECESITAS<br><span>PARA SEGUIR ADELANTE.</span></h2>
+        </div>
+        <p>Entrenar bien también significa tener un rumbo. Descubre cómo te ayudamos a mantenerlo.</p>
+      </div>
+      <div class="gf-home__experience-grid">
+        <article class="gf-home__experience-card gf-home__experience-card--training">
+          <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&amp;fit=crop&amp;w=1200&amp;q=82" alt="Persona entrenando fuerza con pesas" loading="lazy" decoding="async">
+          <div class="gf-home__experience-overlay"></div>
+          <div class="gf-home__experience-top"><span>01 / ENTRENAMIENTO</span><span aria-hidden="true">↗</span></div>
+          <div class="gf-home__experience-bottom"><h3>Entrena con<br>una dirección.</h3><p>Rutinas organizadas por tu entrenador para que cada sesión tenga sentido.</p></div>
+        </article>
+        <article class="gf-home__experience-card gf-home__experience-card--nutrition">
+          <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&amp;fit=crop&amp;w=1100&amp;q=82" alt="Alimentos frescos y coloridos para una alimentación equilibrada" loading="lazy" decoding="async">
+          <div class="gf-home__experience-overlay"></div>
+          <div class="gf-home__experience-top"><span>02 / ALIMENTACIÓN</span><span aria-hidden="true">↗</span></div>
+          <div class="gf-home__experience-bottom"><h3>Cuídate dentro<br>y fuera del gym.</h3><p>Consulta los planes alimenticios que tu entrenador prepare para ti.</p></div>
+        </article>
+        <article class="gf-home__experience-card gf-home__experience-card--progress">
+          <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&amp;fit=crop&amp;w=1100&amp;q=82" alt="Entrenamiento físico y movimiento dentro de un gimnasio" loading="lazy" decoding="async">
+          <div class="gf-home__experience-overlay"></div>
+          <div class="gf-home__experience-top"><span>03 / EVOLUCIÓN</span><span aria-hidden="true">↗</span></div>
+          <div class="gf-home__experience-bottom"><h3>Mira todo lo<br>que has avanzado.</h3><p>Lleva un seguimiento de tus entrenamientos y celebra tu constancia.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="gf-home__statement" aria-labelledby="gf-statement-title">
+      <img src="https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&amp;fit=crop&amp;w=2000&amp;q=82" alt="Espacio de entrenamiento equipado para alcanzar nuevos objetivos" loading="lazy" decoding="async">
+      <div class="gf-home__statement-shade" aria-hidden="true"></div>
+      <div class="gf-home__wrap gf-home__statement-inner">
+        <p class="gf-home__kicker gf-home__kicker--light"><span class="gf-home__kicker-dot"></span> CONSTANCIA ANTES QUE PERFECCIÓN</p>
+        <h2 id="gf-statement-title">NO TIENES QUE<br>SER EL MEJOR.<br><em>SOLO EMPEZAR.</em></h2>
+        <a routerLink="/registro" class="gf-home__button gf-home__button--lime gf-home__button--large">Quiero comenzar <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="gf-home__steps gf-home__wrap gf-home__section" aria-labelledby="gf-steps-title">
+      <div class="gf-home__section-head gf-home__section-head--steps">
+        <div><p class="gf-home__kicker"><span class="gf-home__kicker-line"></span> HAZ QUE SUCEDA</p><h2 id="gf-steps-title">ASÍ DE SIMPLE<br><span>ES EMPEZAR.</span></h2></div>
+        <p>No necesitas tener todo resuelto. Solo dar el primer paso.</p>
+      </div>
+      <div class="gf-home__steps-grid">
+        <article><span class="gf-home__step-number">01</span><span class="gf-home__step-icon" aria-hidden="true">↗</span><h3>Crea tu cuenta</h3><p>Regístrate con tu correo y comienza a formar parte de GymFlow.</p></article>
+        <article><span class="gf-home__step-number">02</span><span class="gf-home__step-icon" aria-hidden="true">◎</span><h3>Encuentra tu plan</h3><p>Conoce nuestras membresías y elige cómo quieres empezar.</p></article>
+        <article><span class="gf-home__step-number">03</span><span class="gf-home__step-icon" aria-hidden="true">✳</span><h3>Construye tu progreso</h3><p>Entrena con tus rutinas, consulta tu planificación y sigue avanzando.</p></article>
+      </div>
+    </section>
+
+    <section class="gf-home__plans gf-home__section" id="membresias" aria-labelledby="gf-plans-title">
+      <div class="gf-home__wrap">
+        <div class="gf-home__section-head gf-home__section-head--plans">
+          <div><p class="gf-home__kicker"><span class="gf-home__kicker-line"></span> MEMBRESÍAS</p><h2 id="gf-plans-title">TU CAMINO.<br><span>TU ELECCIÓN.</span></h2></div>
+          <p>Elige la opción que mejor encaje contigo. Lo importante es empezar a moverte.</p>
+        </div>
+        <div class="gf-home__plan-grid" *ngIf="plans().length > 0">
+          <article class="gf-home__plan-card" *ngFor="let p of plans(); trackBy: trackPlan">
+            <div class="gf-home__plan-card-top"><span>GYMFLOW / MEMBRESÍA</span><span class="gf-home__plan-dot" aria-hidden="true"></span></div>
+            <h3>{{p.nombre}}</h3>
+            <p class="gf-home__plan-description">{{p.descripcion || 'Una opción para seguir construyendo tu mejor versión.'}}</p>
+            <div class="gf-home__plan-price"><strong>{{p.precioUsd | currency:'USD':'symbol':'1.2-2'}}</strong><span>por {{p.duracionDias}} {{p.duracionDias === 1 ? 'día' : 'días'}}</span></div>
+            <a routerLink="/registro" class="gf-home__plan-button">Comenzar con este plan <span aria-hidden="true">↗</span></a>
+          </article>
+        </div>
+        <div class="gf-home__plans-placeholder" *ngIf="loading()" role="status" aria-live="polite">Estamos preparando las opciones de membresía para ti…</div>
+        <div class="gf-home__plans-placeholder" *ngIf="!loading() && !plans().length">
+          <h3>Tu próximo paso está aquí.</h3>
+          <p>Pronto encontrarás las membresías disponibles. Mientras tanto, puedes crear tu cuenta y conocernos.</p>
+          <a routerLink="/registro" class="gf-home__text-link">Crear mi cuenta <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="gf-home__plan-footnote" *ngIf="plans().length > 0">Consulta los detalles de tu membresía y su activación al registrarte.</p>
+      </div>
+    </section>
+
+    <section class="gf-home__faq gf-home__wrap gf-home__section" aria-labelledby="gf-faq-title">
+      <div class="gf-home__faq-title"><p class="gf-home__kicker"><span class="gf-home__kicker-line"></span> RESOLVEMOS TUS DUDAS</p><h2 id="gf-faq-title">¿ALGUNA<br><span>PREGUNTA?</span></h2><p>Aquí tienes algunas respuestas para comenzar con tranquilidad.</p></div>
+      <div class="gf-home__faq-list">
+        <details><summary>¿Cómo creo mi cuenta? <span aria-hidden="true">+</span></summary><p>Selecciona «Crear mi cuenta», completa tus datos y verifica tu correo electrónico con el enlace que te enviaremos.</p></details>
+        <details><summary>¿Dónde puedo consultar mi rutina? <span aria-hidden="true">+</span></summary><p>Cuando tu entrenador te asigne una rutina, podrás consultarla desde tu cuenta de GymFlow.</p></details>
+        <details><summary>¿Puedo consultar mis avances? <span aria-hidden="true">+</span></summary><p>Sí. En tu cuenta podrás llevar un seguimiento de tus entrenamientos y de la información de progreso que tengas registrada.</p></details>
+        <details><summary>¿Cómo conozco las membresías disponibles? <span aria-hidden="true">+</span></summary><p>Puedes revisar las opciones publicadas en esta página y crear tu cuenta para continuar con el proceso.</p></details>
+      </div>
+    </section>
+
+    <section class="gf-home__final" aria-labelledby="gf-final-title">
+      <div class="gf-home__wrap gf-home__final-inner">
+        <div><p class="gf-home__kicker gf-home__kicker--light"><span class="gf-home__kicker-dot"></span> HAZLO POR TI</p><h2 id="gf-final-title">TU MOMENTO<br>ES <em>AHORA.</em></h2><p>No esperes a sentirte listo. Empieza y descubre hasta dónde puedes llegar.</p></div>
+        <a routerLink="/registro" class="gf-home__final-cta" aria-label="Crear mi cuenta de GymFlow"><span>Crear mi cuenta</span><span class="gf-home__final-arrow" aria-hidden="true">↗</span></a>
+      </div>
+      <div class="gf-home__final-ghost" aria-hidden="true">GYMFLOW</div>
+    </section>
+  </main>
+
+  <footer class="gf-home__footer">
+    <div class="gf-home__wrap gf-home__footer-main">
+      <div><a href="#arriba" (click)="goToSection($event, 'arriba')" class="gf-home__logo gf-home__logo--footer"><span class="gf-home__logo-mark" aria-hidden="true"><span>G</span><i></i></span><span class="gf-home__logo-word">gymflow<span>.</span></span></a><p>Muévete a tu ritmo. Crece a tu manera.</p></div>
+      <div class="gf-home__footer-links"><a href="#experiencia" (click)="goToSection($event, 'experiencia')">La experiencia</a><a href="#acompanamiento" (click)="goToSection($event, 'acompanamiento')">Entrenamiento</a><a href="#membresias" (click)="goToSection($event, 'membresias')">Membresías</a><a routerLink="/ingresar">Mi cuenta</a></div>
+    </div>
+    <div class="gf-home__wrap gf-home__footer-bottom"><span>© {{year}} GymFlow. Hecho para seguir avanzando.</span><span>Imágenes de referencia: <a href="https://unsplash.com/" target="_blank" rel="noopener noreferrer">Unsplash</a></span><a href="#arriba" (click)="goToSection($event, 'arriba')">Volver arriba ↑</a></div>
+  </footer>
+</div>

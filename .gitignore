@@ -1,0 +1,34 @@
+
+# Dependencias y archivos generados
+**/node_modules/
+**/dist/
+**/.angular/
+**/target/
+**/build/
+
+# Variables de entorno y credenciales
+**/.env
+**/.env.*
+!**/.env.example
+**/backend.env
+**/credentials.json
+**/token.json
+**/*.pem
+**/*.key
+**/*.p12
+**/*.keystore
+
+# Archivos temporales
+**/*.log
+**/*.bak
+**/*.tmp
+
+# Configuración local
+.idea/
+.vscode/
+.DS_Store
+
+# Archivos comprimidos
+**/*.zip
+**/*.7z
+**/*.antes-*

@@ -1,0 +1,56 @@
+<div class="app-shell">
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<button *ngIf="menu()" type="button" class="mobile-scrim" (click)="closeMenu()" aria-label="Cerrar menú"></button>
+<aside class="sidebar" [class.sidebar-open]="menu()" aria-label="Menú principal">
+  <a class="brand" routerLink="/sistema/panel" (click)="closeMenu()" aria-label="GymFlow, ir al inicio"><span class="brand-mark">G</span><span>gymflow<span class="brand-dot">.</span></span></a>
+  <div class="sidebar-area"><span class="sidebar-context">{{auth.role()==='ADMIN'?'Administración':auth.role()==='ENTRENADOR'?'Entrenamiento':'Mi espacio'}}</span></div>
+  <nav class="side-nav" aria-label="Secciones">
+    <a routerLink="/sistema/panel" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Resumen</a>
+    <ng-container *ngIf="auth.role()==='ADMIN'">
+      <a routerLink="/sistema/usuarios" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6M18 15a5 5 0 0 1 3 5"/></svg></span>Personas</a>
+      <a routerLink="/sistema/planes" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span>Membresías</a>
+      <a routerLink="/sistema/caja" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h18v12H3zM6 8V4h12v4M7 13h7M7 17h4"/></svg></span>Caja y pagos</a>
+      <a routerLink="/sistema/asignaciones" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14m-4-4 4 4-4 4M19 17H5m4-4-4 4 4 4"/></svg></span>Asignaciones</a>
+      <a routerLink="/sistema/asistencias" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18m-13 5 3 3 5-5"/></svg></span>Asistencias</a>
+      <a routerLink="/sistema/terminales" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()"><span class="nav-icon">▣</span>Terminales de acceso</a>
+      <div class="sidebar-divider"></div>
+      <a routerLink="/sistema/negocio" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V7l8-4 8 4v13H4ZM9 20v-7h6v7M8 9h.01M16 9h.01"/></svg></span>Mi gimnasio</a>
+    </ng-container>
+    <ng-container *ngIf="auth.role()==='ENTRENADOR'">
+      <a routerLink="/sistema/alumnos" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6M18 15a5 5 0 0 1 3 5"/></svg></span>Mis alumnos</a>
+      <a routerLink="/sistema/rutinas" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8h12M6 16h12M3 6v12M21 6v12M9 5v14M15 5v14"/></svg></span>Rutinas y ejercicios</a>
+      <a routerLink="/sistema/alimentacion" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()"><span class="nav-icon">✦</span>Planes alimenticios</a>
+    </ng-container>
+    <ng-container *ngIf="auth.role()==='CLIENTE'">
+      <a routerLink="/sistema/planes" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span>Mi membresía</a>
+      <a *ngIf="hasCoach" routerLink="/sistema/rutinas" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14M5 16h14M3 6v12M21 6v12M9 5v14M15 5v14"/></svg></span>Mis entrenamientos</a>
+      <a *ngIf="isPremium" routerLink="/sistema/alimentacion" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()"><span class="nav-icon">✦</span>Mi alimentación</a>
+      <a *ngIf="isPremium" routerLink="/sistema/premium" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()"><span class="nav-icon">◉</span>Evaluaciones</a>
+      <a *ngIf="hasCoach" routerLink="/sistema/progreso" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 17 6-6 4 3 8-9M15 5h6v6"/></svg></span>Mi progreso</a>
+      <a routerLink="/sistema/asistencias" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18m-13 5 3 3 5-5"/></svg></span>Mis asistencias</a>
+      <div class="sidebar-divider"></div>
+
+    </ng-container>
+    <div class="sidebar-divider"></div>
+    <a routerLink="/sistema/notificaciones" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()"><span class="nav-icon">♧</span>Notificaciones <span class="gf-notif-sidebar-count" *ngIf="alerts.unread()>0">{{alerts.unread()}}</span></a>
+    <a routerLink="/sistema/perfil" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()"><span class="nav-icon">◉</span>Mi perfil</a>
+  </nav>
+  <div class="sidebar-bottom"><div class="user-mini"><a routerLink="/sistema/perfil" (click)="closeMenu()" class="gf-avatar-link"><span class="avatar"><img *ngIf="auth.user()?.fotoUrl" [src]="auth.user()?.fotoUrl" alt=""/><ng-container *ngIf="!auth.user()?.fotoUrl">{{(auth.user()?.nombre||'G').slice(0,1).toUpperCase()}}</ng-container></span></a><div><b>{{auth.user()?.nombre}} {{auth.user()?.apellido}}</b><small>{{roleLabel}}</small></div><button class="icon-button" type="button" (click)="logout()" aria-label="Cerrar sesión" title="Cerrar sesión"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></button></div></div>
+</aside>
+<div class="shell-main">
+ <header class="topbar"><div class="topbar-leading"><button type="button" class="mobile-menu" (click)="menu.set(!menu())" [attr.aria-expanded]="menu()" aria-label="Abrir navegación"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="topbar-title"><span class="topbar-section">{{roleLabel}}</span><span class="topbar-sep">/</span><strong>{{currentTitle}}</strong></div></div><div class="top-actions"><gf-accessibility-trigger [iconOnly]="true" /><div class="gf-notif-top-wrap">
+ <button type="button" class="gf-notif-bell" aria-label="Ver notificaciones" aria-haspopup="dialog" [attr.aria-expanded]="notificationsOpen()"
+  (click)="notificationsOpen.set(!notificationsOpen());alerts.refresh()" title="Notificaciones">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="22" height="22"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+  <span *ngIf="alerts.unread()>0" class="gf-notif-badge">{{alerts.unread()>99?'99+':alerts.unread()}}</span>
+ </button>
+ <div class="gf-notif-popover" *ngIf="notificationsOpen()" role="dialog" aria-label="Notificaciones recientes">
+  <div class="gf-notif-pop-head"><strong>Notificaciones</strong><button type="button" (click)="notificationsOpen.set(false)" aria-label="Cerrar notificaciones">×</button></div>
+  <div class="gf-notif-pop-items"><button *ngFor="let n of alerts.recent()" type="button" (click)="openAlert(n)" [class.unread]="!n.leidaEn">
+   <strong>{{n.titulo}}</strong><small>{{n.mensaje}}</small><small class="gf-notif-popup-date">{{n.creadoEn|date:'dd/MM/yyyy HH:mm'}} h</small></button>
+   <p *ngIf="alerts.recent().length===0">Todavía no hay avisos.</p></div>
+  <a routerLink="/sistema/notificaciones" (click)="notificationsOpen.set(false)">Ver todas y configurar →</a>
+ </div>
+</div><span class="topbar-greeting">{{auth.user()?.nombre}}</span><a routerLink="/sistema/perfil" aria-label="Abrir mi perfil"><span class="avatar topbar-avatar"><img *ngIf="auth.user()?.fotoUrl" [src]="auth.user()?.fotoUrl" alt=""/><ng-container *ngIf="!auth.user()?.fotoUrl">{{(auth.user()?.nombre||'G').slice(0,1).toUpperCase()}}</ng-container></span></a></div></header>
+ <main class="workspace" id="contenido"><router-outlet (activate)="activatePage($event)" (deactivate)="deactivatePage($event)" /></main>
+</div></div>

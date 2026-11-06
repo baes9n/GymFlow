@@ -1,0 +1,70 @@
+<main class="auth-wrap">
+ <section class="auth-showcase"><a class="brand" routerLink="/inicio"><span class="brand-mark">G</span>gymflow.</a>
+  <div><span class="eyebrow" style="color:#85e2cd">COMIENZA HOY</span><h1>Entrena a tu <em>manera.</em></h1><p>Tu espacio para progresar.</p></div>
+  <span class="auth-showcase-bottom">ENTRENA · REGISTRA · EVOLUCIONA</span>
+ </section>
+ <section class="auth-main"><div class="gf-auth-access"><gf-accessibility-trigger /></div><a class="back-link" routerLink="/inicio">← Volver al inicio</a>
+  <div class="auth-form"><span class="eyebrow">ÚNETE A GYMFLOW</span><h2>Crea tu cuenta</h2><p class="muted">Solo lo esencial. Los datos de facturación se solicitan al contratar una membresía.</p>
+   <form #form="ngForm" (ngSubmit)="submit()">
+    <div class="form-grid">
+     <div><label for="reg-nombre">Nombre</label><input id="reg-nombre" name="nombre" [(ngModel)]="datos.nombre" required maxlength="120" autocomplete="given-name" autofocus></div>
+     <div><label for="reg-apellido">Apellido</label><input id="reg-apellido" name="apellido" [(ngModel)]="datos.apellido" required maxlength="120" autocomplete="family-name"></div>
+     <div class="form-span"><label for="reg-correo">Correo electrónico</label><input id="reg-correo" name="correo" type="email" [(ngModel)]="datos.correo" required email maxlength="254" autocomplete="email"></div>
+     <div class="form-span"><label for="reg-nacimiento">Fecha de nacimiento</label><input id="reg-nacimiento" name="fechaNacimiento" type="date" [(ngModel)]="datos.fechaNacimiento" [max]="maxDate" required autocomplete="bday"><small class="form-hint">Debes tener al menos 18 años.</small></div>
+     <div class="form-span">
+      <label for="reg-pass">Contraseña</label>
+      <div class="password-row">
+       <input id="reg-pass" name="password" [type]="mostrarPassword ? 'text' : 'password'"
+        [(ngModel)]="datos.password" required minlength="12" maxlength="64"
+        autocomplete="new-password" aria-describedby="reg-pass-requirements"
+        [attr.aria-invalid]="datos.password.length > 0 && !cumpleLongitud ? 'true' : null">
+       <button type="button" (click)="mostrarPassword = !mostrarPassword"
+        [attr.aria-label]="mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+        [attr.aria-pressed]="mostrarPassword" aria-controls="reg-pass">
+        {{mostrarPassword ? 'Ocultar' : 'Mostrar'}}
+       </button>
+      </div>
+      <div id="reg-pass-requirements" class="registration-password-feedback">
+       <p class="registration-password-heading">Requisitos de la contraseña</p>
+       <ul class="registration-password-rules">
+        <li [class.is-met]="cumpleLongitud">
+         <span aria-hidden="true" class="registration-rule-icon">{{cumpleLongitud ? '✓' : '○'}}</span>
+         Entre 12 y 64 caracteres <span class="registration-rule-type">Obligatorio</span>
+        </li>
+       </ul>
+       <p class="registration-password-subheading">Para mayor seguridad, recomendamos:</p>
+       <ul class="registration-password-rules registration-password-suggestions">
+        <li [class.is-met]="tieneMayuscula"><span aria-hidden="true" class="registration-rule-icon">{{tieneMayuscula ? '✓' : '○'}}</span> Una letra mayúscula</li>
+        <li [class.is-met]="tieneMinuscula"><span aria-hidden="true" class="registration-rule-icon">{{tieneMinuscula ? '✓' : '○'}}</span> Una letra minúscula</li>
+        <li [class.is-met]="tieneNumero"><span aria-hidden="true" class="registration-rule-icon">{{tieneNumero ? '✓' : '○'}}</span> Un número</li>
+        <li [class.is-met]="tieneSimbolo"><span aria-hidden="true" class="registration-rule-icon">{{tieneSimbolo ? '✓' : '○'}}</span> Un símbolo (por ejemplo, ! o #)</li>
+       </ul>
+      </div>
+     </div>
+     <div class="form-span">
+      <label for="reg-confirm-pass">Confirmar contraseña</label>
+      <div class="password-row">
+       <input id="reg-confirm-pass" name="confirmarPassword"
+        [type]="mostrarConfirmacion ? 'text' : 'password'" [(ngModel)]="confirmarPassword"
+        required autocomplete="new-password" aria-describedby="reg-confirm-status"
+        [attr.aria-invalid]="confirmarPassword.length > 0 && !coinciden ? 'true' : null">
+       <button type="button" (click)="mostrarConfirmacion = !mostrarConfirmacion"
+        [attr.aria-label]="mostrarConfirmacion ? 'Ocultar confirmación' : 'Mostrar confirmación'"
+        [attr.aria-pressed]="mostrarConfirmacion" aria-controls="reg-confirm-pass">
+        {{mostrarConfirmacion ? 'Ocultar' : 'Mostrar'}}
+       </button>
+      </div>
+      <p id="reg-confirm-status" *ngIf="confirmarPassword.length > 0" class="registration-password-match"
+       [class.is-met]="coinciden" aria-live="polite" role="status">
+       <span aria-hidden="true">{{coinciden ? '✓' : '!'}}</span>
+       {{coinciden ? 'Las contraseñas coinciden.' : 'Las contraseñas todavía no coinciden.'}}
+      </p>
+     </div>
+    </div>
+    <p *ngIf="error()" class="form-error" role="alert">{{error()}}</p>
+    <button class="btn btn-primary btn-full" type="submit" [disabled]="form.invalid||!cumpleLongitud||!coinciden||loading()">{{loading()?'Creando cuenta…':'Crear cuenta'}}</button>
+   </form>
+   <p class="form-note">¿Ya tienes cuenta? <a routerLink="/ingresar">Inicia sesión</a></p>
+  </div>
+ </section>
+</main>

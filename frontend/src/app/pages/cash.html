@@ -1,0 +1,57 @@
+<div class="page-head"><div><h1>Caja y pagos</h1></div><div class="page-actions"><button type="button" class="btn btn-outline btn-small" (click)="showHistory=true">Historial de movimientos</button></div></div>
+<div class="alert success" *ngIf="notice()" role="status">{{notice()}}</div><div class="alert error" *ngIf="error()" role="alert">{{error()}}</div>
+<div class="cash-stats cash-stats-compact" *ngIf="summary() as s"><div class="cash-stat"><small>Efectivo recibido hoy</small><strong>{{s.totalEfectivoUsd|currency:'USD'}}</strong></div><div class="cash-stat"><small>Tarjetas de prueba</small><strong>{{s.totalTarjetaPruebaUsd|currency:'USD'}}</strong></div><div class="cash-stat"><small>Pagos aprobados</small><strong>{{s.totalPagosAprobados}}</strong></div></div>
+<div class="cash-layout cash-layout-compact">
+<section class="panel cash-form-panel"><div class="panel-head"><h2>Cobro en recepción</h2></div>
+<form #cashForm="ngForm" (ngSubmit)="collect()">
+<div class="cash-form-fields"><div class="form-span"><label for="cash-c">Cliente</label><gf-search-picker inputId="cash-c" ariaLabel="Buscar cliente" placeholder="Buscar por nombre o correo…" [options]="clientOptions" [value]="clienteId" (valueChange)="chooseClient($event)"></gf-search-picker>
+ <button type="button" class="btn btn-soft btn-small gf-add-related" (click)="quickClientOpen=true" [disabled]="saving()">+ Registrar cliente aquí</button></div>
+<div><label for="cash-p">Membresía</label><select id="cash-p" name="planId" [ngModel]="planId" (ngModelChange)="selectPlan($event)" required><option [ngValue]="0" disabled>Elige un plan</option><option *ngFor="let p of plans()" [ngValue]="p.id" [disabled]="!p.activo||p.nivel==='LEGACY'">{{p.nombre}} · {{p.precioUsd|currency:'USD'}}</option></select>
+ <button type="button" *ngIf="inactiveTiers.length" class="btn btn-soft btn-small gf-add-related" (click)="showInactiveTiers=!showInactiveTiers">{{showInactiveTiers?'Ocultar niveles':'¿No aparece el plan? Activar nivel'}}</button>
+ <div *ngIf="showInactiveTiers" class="gf-inline-editor" aria-label="Niveles desactivados">
+ <p class="helper-text">GymFlow utiliza niveles comerciales predefinidos. Puedes reactivar uno de ellos sin salir de caja.</p>
+ <div *ngFor="let p of inactiveTiers" class="gf-inline-tier"><span>{{p.nombre}} · {{p.precioUsd|currency:'USD'}}</span><button type="button" class="btn btn-outline btn-small" (click)="activateTier(p)" [disabled]="activatingPlanId()!==null">{{activatingPlanId()===p.id?'Activando…':'Activar y seleccionar'}}</button></div>
+ </div></div>
+<div class="form-span" *ngIf="priceQuote()?.tipoOperacion==='MEJORA'">
+  <label>Modalidad del cambio</label><div class="gf-cash-modes">
+  <label><input type="radio" name="cashMode" [checked]="modalidadCambio==='SOLO_RESTANTE'" (change)="setMode('SOLO_RESTANTE')"> Solo días restantes</label>
+  <label><input type="radio" name="cashMode" [checked]="modalidadCambio==='EXTENDER'" (change)="setMode('EXTENDER')"> Mejorar y extender</label>
+  </div></div>
+<div *ngIf="priceQuote()?.tipoOperacion!=='MEJORA' || modalidadCambio==='EXTENDER'"><label for="cash-d">Duración adicional</label><select id="cash-d" name="periodoMeses" [ngModel]="periodoMeses" (ngModelChange)="setMonths($event)"><option [ngValue]="1">1 mes</option><option [ngValue]="3">3 meses (−5%)</option><option [ngValue]="12">12 meses (−15%)</option></select></div>
+<div class="form-span" *ngIf="quoteLoading()" role="status">Calculando cobro…</div>
+<div class="form-span alert error" *ngIf="quoteError()" role="alert">{{quoteError()}}</div>
+<div class="form-span gf-quote-breakdown" *ngIf="priceQuote() as q">
+ <div *ngIf="q.tipoOperacion==='MEJORA'" class="gf-quote-line"><span>Nuevo nivel por {{q.diasRestantes}} días</span><b>{{q.costoNuevoPeriodoRestanteUsd|currency:'USD'}}</b></div>
+ <div *ngIf="q.tipoOperacion==='MEJORA'" class="gf-quote-line"><span>Crédito disponible</span><b>−{{q.creditoAnteriorUsd|currency:'USD'}}</b></div>
+ <div *ngIf="q.diasAdicionales" class="gf-quote-line"><span>{{q.diasAdicionales}} días adicionales</span><b>{{q.periodoAdicionalUsd|currency:'USD'}}</b></div>
+ <p class="helper-text">Vencimiento final: {{q.venceDespues|date:'dd/MM/yyyy'}}</p>
+ <p class="helper-text" *ngIf="q.creditoEstimado">Crédito estimado a partir de una contratación anterior a V17.</p>
+</div>
+<div><label for="cash-received">Efectivo recibido (USD)</label><input id="cash-received" type="number" name="recibido" [(ngModel)]="recibidoUsd" [min]="total" step="0.01" required></div>
+<div><label>Cambio a entregar</label><div class="cash-change">{{change|currency:'USD'}}</div></div>
+</div>
+<div *ngIf="chosenClient&&!buyerComplete" class="gf-checkout-billing">
+ <h3>Datos del comprobante</h3><p class="subtle">Solo para este cliente. Quedarán guardados para sus siguientes compras.</p>
+ <div class="form-grid">
+  <div><label for="cash-doc-type">Documento</label><select id="cash-doc-type" name="tipoDocumento" [(ngModel)]="billing.tipoDocumento"><option value="CEDULA">Cédula</option><option value="RUC">RUC</option><option value="PASAPORTE">Pasaporte</option></select></div>
+  <div><label for="cash-doc">Número</label><input id="cash-doc" name="numeroDocumento" [(ngModel)]="billing.numeroDocumento" required maxlength="20" /></div>
+  <div><label for="cash-prov">Provincia</label><input id="cash-prov" name="provincia" [(ngModel)]="billing.provincia" required maxlength="100" /></div>
+  <div><label for="cash-city">Ciudad</label><input id="cash-city" name="ciudad" [(ngModel)]="billing.ciudad" required maxlength="120" /></div>
+  <div class="form-span"><label for="cash-address">Dirección</label><input id="cash-address" name="direccion" [(ngModel)]="billing.direccion" required maxlength="240" /></div>
+  <div class="form-span"><label for="cash-phone">Teléfono (opcional)</label><input id="cash-phone" name="telefono" [(ngModel)]="billing.telefono" maxlength="30" /></div>
+ </div>
+</div>
+<div class="cash-total"><span>Total</span><strong>{{total|currency:'USD'}}</strong></div>
+<details class="cash-extra"><summary>Opciones adicionales</summary><div class="cash-extra-body"><label for="cash-note">Observación</label><input id="cash-note" name="observacion" [(ngModel)]="observacion" maxlength="240" placeholder="Opcional"><label class="cash-test-toggle"><input type="checkbox" name="modoPrueba" [(ngModel)]="modoPrueba"> Operación de práctica (excluir de caja)</label></div></details>
+<button type="submit" class="btn btn-primary btn-full cash-submit" [disabled]="!canCollect||cashForm.invalid">{{saving()?'Procesando…':'Registrar cobro'}}</button>
+</form>
+<div *ngIf="result() as r" class="cash-success" role="status"><strong>Cobro registrado · {{r.pago.referencia}}</strong><div class="toolbar"><button type="button" class="btn btn-outline btn-small" (click)="showReceipt(r.pago.id)">Ver comprobante</button><button type="button" class="btn btn-outline btn-small" (click)="clearResult()">Cerrar</button></div></div>
+</section>
+<section class="panel cash-recent"><div class="panel-head"><h2>Últimos movimientos</h2><button type="button" class="text-link" (click)="showHistory=true">Ver todos</button></div>
+<div class="table-scroll"><table><thead><tr><th>Fecha</th><th>Cliente</th><th>Plan</th><th>Importe</th><th></th></tr></thead><tbody><tr *ngFor="let r of payments().slice(0,7)"><td>{{r.procesadoEn|date:'dd/MM HH:mm'}}</td><td>{{clientName(r.clienteId)}}</td><td>{{r.planNombre}}</td><td>{{r.importeUsd|currency:'USD'}}</td><td><button *ngIf="r.estado==='APROBADO'" class="btn btn-small btn-outline" type="button" (click)="showReceipt(r.id)">Ver</button><span *ngIf="r.estado!=='APROBADO'" class="pill inactive">{{r.estado}}</span></td></tr></tbody></table></div><div *ngIf="!loading()&&!payments().length" class="empty-state">Sin movimientos registrados.</div>
+</section></div>
+<div class="modal-backdrop" *ngIf="showHistory" (click)="showHistory=false"><section gfModalFocus tabindex="-1" class="modal wide history-modal" role="dialog" aria-modal="true" aria-label="Historial de pagos" (click)="$event.stopPropagation()"><div class="modal-top"><h2>Historial de pagos</h2><button type="button" class="modal-close" (click)="showHistory=false" aria-label="Cerrar">×</button></div><div class="toolbar"><gf-search-picker inputId="history-client" ariaLabel="Filtrar por cliente" placeholder="Filtrar por cliente…" [options]="clientOptions" [value]="filterClientId" (valueChange)="setFilter($event)"></gf-search-picker></div>
+<div class="table-scroll"><table><thead><tr><th>Fecha</th><th>Cliente</th><th>Membresía</th><th>Método</th><th>Estado</th><th>Cajero</th><th>Valor</th><th></th></tr></thead><tbody><tr *ngFor="let r of payments()"><td>{{r.procesadoEn|date:'dd/MM/yy HH:mm'}}</td><td>{{clientName(r.clienteId)}}</td><td>{{r.planNombre}}</td><td>{{r.metodoPago==='EFECTIVO'?'Efectivo':r.metodoPago==='TARJETA_PRUEBA'?'Tarjeta':'Otro'}}</td><td>{{r.estado}}</td><td>{{r.cajeroId?clientName(r.cajeroId):'—'}}</td><td>{{r.importeUsd|currency:'USD'}}</td><td><button *ngIf="r.estado==='APROBADO'" class="btn btn-outline btn-small" type="button" (click)="showReceipt(r.id)">Ver</button></td></tr></tbody></table></div><div class="toolbar" *ngIf="totalPages>1"><span class="subtle">Página {{page+1}} de {{totalPages}}</span><div class="page-actions"><button type="button" class="btn btn-outline btn-small" [disabled]="page===0" (click)="nextPage(-1)">Anterior</button><button type="button" class="btn btn-outline btn-small" [disabled]="page>=totalPages-1" (click)="nextPage(1)">Siguiente</button></div></div></section></div>
+<div class="modal-backdrop receipt-backdrop" *ngIf="receipt() as r" (click)="receipt.set(null)"><section gfModalFocus tabindex="-1" class="modal receipt-modal" role="dialog" aria-modal="true" aria-label="Comprobante de pago" (click)="$event.stopPropagation()"><div class="receipt-actions no-print"><h2>Comprobante de pago</h2><button class="btn btn-outline" type="button" (click)="receipt.set(null)">Cerrar</button><button class="btn btn-primary" type="button" (click)="print()">Imprimir / guardar PDF</button></div><gf-receipt-document [receipt]="r" /></section></div>
+
+<gf-quick-user-create *ngIf="quickClientOpen" role="CLIENTE" (closed)="quickClientOpen=false" (created)="clientCreated($event)"></gf-quick-user-create>

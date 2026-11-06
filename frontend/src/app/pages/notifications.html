@@ -1,0 +1,71 @@
+<section class="gf-notif-screen gf-notif-compact">
+ <div class="gf-notif-heading">
+  <div><h1>Notificaciones</h1><p>Tu actividad reciente, en un solo lugar.</p></div>
+  <span class="gf-notif-number">{{svc.unread()}} sin leer</span>
+ </div>
+ <div class="gf-notif-tabs" role="tablist" aria-label="Secciones de notificaciones">
+  <button type="button" role="tab" [attr.aria-selected]="tab==='inbox'" [class.active]="tab==='inbox'" (click)="viewInbox()">Bandeja de entrada</button>
+  <button type="button" role="tab" [attr.aria-selected]="tab==='preferences'" [class.active]="tab==='preferences'" (click)="viewPref()">Preferencias de correo</button>
+ </div>
+ <div *ngIf="tab==='inbox' && error()" class="gf-notif-feedback error gf-notif-error" role="alert">
+  <span>{{error()}}</span><button type="button" class="gf-notif-subtle" (click)="retry()">Reintentar</button>
+ </div>
+ <p *ngIf="message" class="gf-notif-feedback" role="status">{{message}}</p>
+ <ng-container *ngIf="tab==='inbox'">
+  <div class="gf-notif-controls">
+   <label class="gf-notif-filter">Tipo <select aria-label="Filtrar tipo de notificación" [(ngModel)]="filter" (ngModelChange)="applyFilter()">
+    <option *ngFor="let type of kinds" [value]="type.v">{{type.label}}</option>
+   </select></label>
+   <label class="gf-notif-inline"><input type="checkbox" [(ngModel)]="onlyUnread" (ngModelChange)="applyFilter()"/><span>Solo sin leer</span></label>
+   <button type="button" class="gf-notif-subtle" (click)="readAll()" [disabled]="svc.unread()===0">Marcar todas como leídas</button>
+  </div>
+  <p *ngIf="refreshing() && loaded()" class="gf-notif-refreshing" role="status" aria-live="polite">Actualizando avisos…</p>
+  <div class="gf-notif-list" [attr.aria-busy]="loading() || refreshing()">
+   <div *ngIf="loading() && !loaded()" class="gf-notif-empty" role="status">Cargando tus notificaciones…</div>
+   <div *ngIf="!loading() && !loaded() && error()" class="gf-notif-empty"><h2>No fue posible abrir la bandeja</h2><p>Consulta el error de arriba y pulsa Reintentar.</p></div>
+   <div *ngIf="!loading() && loaded() && !error() && !items().length" class="gf-notif-empty"><div class="gf-notif-empty-icon">✓</div><h2>Todo al día</h2><p>Los avisos aparecerán aquí cuando haya novedades para ti.</p></div>
+   <article *ngFor="let item of items()" class="gf-notif-entry gf-notif-clickable" [class.unread]="!item.leidaEn"
+     [attr.aria-label]="item.titulo + '. Abrir elemento relacionado'" role="link" tabindex="0"
+     (click)="open(item)" (keydown)="onNotificationKeydown($event,item)">
+     <div class="gf-notif-avatar" [attr.data-kind]="item.tipo" aria-hidden="true">{{item.tipo==='RUTINAS'?'↗':item.tipo==='ALIMENTACION'?'✦':item.tipo==='PAGOS'?'$':item.tipo==='MEMBRESIAS'?'◇':'◉'}}</div>
+     <div class="gf-notif-body">
+       <div class="gf-notif-meta">
+         <span class="gf-notif-kind">{{label(item.tipo)}}</span>
+         <time [attr.datetime]="item.creadoEn">{{item.creadoEn | date:'dd/MM/yyyy · HH:mm'}}</time>
+         <span *ngIf="item.emailEstado==='ENVIADO'" class="gf-notif-mail-status" title="La copia por correo fue enviada">Correo enviado</span>
+         <span *ngIf="item.emailEstado==='FALLIDO'" class="gf-notif-mail-status gf-notif-mail-error" title="No se pudo confirmar la entrega por correo">Error de correo</span>
+         <span *ngIf="item.emailEstado==='PENDIENTE'||item.emailEstado==='REINTENTO'||item.emailEstado==='ENVIANDO'" class="gf-notif-mail-status" title="La copia por correo todavía está pendiente">Correo pendiente</span>
+       </div>
+       <h2 class="gf-notif-title">{{item.titulo}}<span *ngIf="!item.leidaEn" class="gf-notif-dot" aria-label="Sin leer"></span></h2>
+       <p class="gf-notif-description">{{item.mensaje}}</p>
+     </div>
+     <div class="gf-notif-actions" aria-label="Acciones de esta notificación">
+       <button type="button" *ngIf="!item.leidaEn" (click)="$event.stopPropagation();read(item)">Marcar leída</button>
+       <button type="button" (click)="$event.stopPropagation();remove(item)" aria-label="Ocultar notificación">Ocultar</button>
+     </div>
+   </article>
+  </div>
+  <div class="gf-notif-pages" *ngIf="pages>1">
+   <button type="button" (click)="page=page-1;load()" [disabled]="page===0">Anterior</button>
+   <span>Página {{page+1}} de {{pages}}</span>
+   <button type="button" (click)="page=page+1;load()" [disabled]="page+1>=pages">Siguiente</button>
+  </div>
+ </ng-container>
+ <ng-container *ngIf="tab==='preferences'">
+  <div class="gf-notif-settings">
+   <div *ngIf="preferencesError()" class="gf-notif-feedback error" role="alert">{{preferencesError()}} <button type="button" class="gf-notif-subtle" (click)="loadPreferences()">Reintentar</button></div>
+   <div><h2>Correos que quieres recibir</h2><p>Las notificaciones seguirán disponibles en GymFlow. Elige también cuáles recibir en tu correo electrónico. Los comprobantes de pagos aprobados se enviarán siempre al correo verificado.</p></div>
+   <label class="gf-notif-setting master"><span><b>Notificaciones por correo</b><small>Enviar los avisos informativos a mi correo verificado</small></span><input type="checkbox" [ngModel]="settings().correoActivo" (ngModelChange)="updateSetting('correoActivo',$event)"/></label>
+   <div class="gf-notif-settings-options" [class.disabled]="!settings().correoActivo">
+    <label class="gf-notif-setting"><span><b>Rutinas</b><small>Asignaciones y cambios en tus entrenamientos</small></span><input type="checkbox" [ngModel]="settings().rutinas" (ngModelChange)="updateSetting('rutinas',$event)" [disabled]="!settings().correoActivo"/></label>
+    <label class="gf-notif-setting"><span><b>Planes alimenticios</b><small>Publicación y actualización de planes</small></span><input type="checkbox" [ngModel]="settings().alimentacion" (ngModelChange)="updateSetting('alimentacion',$event)" [disabled]="!settings().correoActivo"/></label>
+    <label class="gf-notif-setting"><span><b>Pagos</b><small>Resultados de cobros o intentos de pago</small></span><input type="checkbox" [ngModel]="settings().pagos" (ngModelChange)="updateSetting('pagos',$event)" [disabled]="!settings().correoActivo"/></label>
+    <label class="gf-notif-setting"><span><b>Membresías</b><small>Recordatorios de próximos vencimientos</small></span><input type="checkbox" [ngModel]="settings().membresias" (ngModelChange)="updateSetting('membresias',$event)" [disabled]="!settings().correoActivo"/></label>
+    <label class="gf-notif-setting"><span><b>Entrenadores</b><small>Altas y bajas de asignaciones de alumnos</small></span><input type="checkbox" [ngModel]="settings().entrenadores" (ngModelChange)="updateSetting('entrenadores',$event)" [disabled]="!settings().correoActivo"/></label>
+    <label class="gf-notif-setting"><span><b>Sesiones y evaluaciones</b><small>Citas personales, cambios y recordatorios</small></span><input type="checkbox" [ngModel]="settings().citas" (ngModelChange)="updateSetting('citas',$event)" [disabled]="!settings().correoActivo"/></label>
+   </div>
+   <p class="gf-notif-hint">Los correos de seguridad y verificación de cuenta se gestionan por separado y no se desactivan aquí.</p>
+   <button type="button" class="gf-notif-primary" (click)="save()" [disabled]="saving()">{{saving()?'Guardando…':'Guardar preferencias'}}</button>
+  </div>
+ </ng-container>
+</section>

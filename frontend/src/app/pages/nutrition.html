@@ -1,0 +1,56 @@
+<div class="page-head"><div><span class="eyebrow">{{isCoach?'NUTRICIÓN / ACOMPAÑAMIENTO':'MI BIENESTAR'}}</span><h1>{{isCoach?'Planificación alimentaria':'Mi alimentación'}}</h1><p>{{isCoach?'Consulta, prepara y actualiza los planes de tus alumnos Premium desde un solo lugar.':'Tu guía semanal preparada por tu entrenador.'}}</p></div><div class="page-actions" *ngIf="isCoach"><a class="btn btn-outline" routerLink="/sistema/alumnos">Ver alumnos</a><button type="button" class="btn btn-primary" [disabled]="!selectedClient||loading()" (click)="open()">+ Nuevo plan</button></div></div>
+<div class="alert error" *ngIf="error()&&!dialog()" role="alert">{{error()}}</div><div class="alert success" *ngIf="notice()" role="status">{{notice()}}</div>
+
+<div class="gf-food-studio" [class.gf-food-client-view]="!isCoach">
+  <aside class="gf-food-directory" *ngIf="isCoach" aria-label="Directorio de alumnos">
+    <div class="gf-food-directory-head"><span class="eyebrow">TUS ALUMNOS</span><h2>Seleccionar alumno</h2><p>Elige a quién deseas preparar un plan.</p></div>
+    <div class="gf-coach-search-field"><span aria-hidden="true">⌕</span><input type="search" [(ngModel)]="clientQuery" aria-label="Buscar alumno" placeholder="Nombre o correo"></div>
+    <div class="gf-food-directory-count">{{filteredClients.length}} alumnos <span>vinculados contigo</span></div>
+    <div class="gf-food-client-list">
+      <button type="button" class="gf-food-client-item" *ngFor="let c of filteredClients" [class.selected]="selectedClient===c.clienteId" [attr.aria-pressed]="selectedClient===c.clienteId" (click)="chooseClient(c.clienteId)">
+        <span class="gf-food-avatar"><img *ngIf="c.clienteFotoUrl" [src]="c.clienteFotoUrl" alt=""/><ng-container *ngIf="!c.clienteFotoUrl">{{c.clienteNombre.charAt(0)}}{{c.clienteApellido.charAt(0)}}</ng-container></span><span><strong>{{c.clienteNombre}} {{c.clienteApellido}}</strong><small>{{c.clienteCorreo}}</small></span><span aria-hidden="true">›</span>
+      </button>
+    </div>
+    <div class="gf-coach-empty-inline" *ngIf="!filteredClients.length"><strong>No hay alumnos</strong><p>{{clientQuery?'Prueba otra búsqueda.':'Pide al administrador que te vincule alumnos.'}}</p></div>
+    <div class="gf-food-directory-foot">Los planes se publican únicamente para clientes vinculados con Premium vigente.</div>
+  </aside>
+
+  <section class="gf-food-work-area" aria-label="Plan alimenticio">
+    <div *ngIf="isCoach&&!selectedClient" class="gf-food-intro">
+      <span class="gf-food-intro-symbol" aria-hidden="true">✦</span><span class="eyebrow">ESPACIO DE PLANIFICACIÓN</span><h2>Un plan pensado para cada alumno</h2><p>Selecciona un alumno en el directorio para consultar su plan vigente, revisar el menú por día y realizar cambios sin perder el contexto.</p><div class="gf-food-intro-features"><span>✓ Vista semanal</span><span>✓ Edición por día</span><span>✓ Historial de planes</span></div>
+    </div>
+    <ng-container *ngIf="!isCoach||selectedClient">
+      <div class="gf-food-person-head" *ngIf="isCoach&&selectedStudent as c"><div class="gf-food-person-avatar">{{c.clienteNombre.charAt(0)}}{{c.clienteApellido.charAt(0)}}</div><div><span class="eyebrow">PLAN DE {{c.clienteNombre|uppercase}}</span><h2>{{c.clienteNombre}} {{c.clienteApellido}}</h2><span class="muted">{{c.clienteCorreo}}</span></div><a class="btn btn-outline btn-small" routerLink="/sistema/alumnos" [queryParams]="{cliente:selectedClient}">Ver seguimiento</a></div>
+      <div *ngIf="loading()" class="loading-state">Cargando plan alimenticio…</div>
+      <ng-container *ngIf="!loading()&&current as plan">
+        <div class="gf-food-plan-hero" [class.gf-notif-focus]="plan.id===requestedPlanId"><div><span class="gf-food-live-label">● PLAN VIGENTE</span><h2>{{plan.titulo}}</h2><p>{{plan.objetivo}}</p></div><div class="gf-food-plan-actions" *ngIf="isCoach"><button type="button" class="btn btn-outline" (click)="editPlan(plan)">Editar plan</button><button type="button" class="btn btn-outline gf-delete-button" [disabled]="saving()" (click)="deletePlan(plan)">Eliminar</button></div></div>
+        <div class="gf-food-meta"><span>◷ {{plan.comidas.length}} comidas programadas</span><span>▤ Creado {{plan.creadoEn|date:'dd/MM/yyyy'}}</span><span *ngIf="!isCoach">Por {{plan.entrenadorNombre}}</span></div>
+        <div class="gf-food-week-header"><div><h3>Menú de la semana</h3><p>Selecciona un día para ver las comidas programadas.</p></div><span class="gf-coach-count">{{dayCount(day)}} comidas este día</span></div>
+        <div class="gf-food-week-tabs" role="group" aria-label="Seleccionar día"><button type="button" *ngFor="let d of days;index as i" [class.active]="day===i+1" [attr.aria-pressed]="day===i+1" (click)="day=i+1"><strong>{{d.slice(0,3)}}</strong><span>{{dayCount(i+1)}} {{dayCount(i+1)===1?'comida':'comidas'}}</span></button></div>
+        <div class="gf-food-day-title"><span class="eyebrow">{{days[day-1]|uppercase}}</span><h3>Comidas programadas</h3></div>
+        <div class="gf-food-meal-grid" *ngIf="currentMeals.length"><article *ngFor="let m of currentMeals"><span class="gf-food-meal-icon" aria-hidden="true">{{m.momento==='DESAYUNO'?'☼':m.momento==='ALMUERZO'?'◈':m.momento==='CENA'?'◐':'✦'}}</span><div><span class="eyebrow">{{m.momento==='REFRIGERIO'?'MERIENDA':m.momento}}</span><p>{{m.descripcion}}</p></div></article></div>
+        <div class="gf-coach-empty-inline" *ngIf="!currentMeals.length"><strong>No hay comidas para {{days[day-1].toLocaleLowerCase()}}</strong><p *ngIf="isCoach">Puedes agregarlas usando «Editar plan».</p></div>
+        <div *ngIf="plan.indicaciones" class="gf-food-notes"><h3>Indicaciones generales</h3><p>{{plan.indicaciones}}</p></div>
+      </ng-container>
+      <div *ngIf="!loading()&&!current" class="gf-food-no-plan"><span class="gf-food-intro-symbol" aria-hidden="true">▤</span><h2>{{isCoach?'Sin plan vigente':'Todavía no tienes un plan'}}</h2><p>{{isCoach?'Puedes preparar una guía semanal si el alumno tiene Premium vigente.':'Tu entrenador podrá preparar una guía cuando tengas Premium vigente y estés vinculado.'}}</p><button type="button" class="btn btn-primary" *ngIf="isCoach" (click)="open()">+ Crear plan alimenticio</button><a *ngIf="!isCoach" routerLink="/sistema/planes" class="btn btn-outline">Ver membresías</a></div>
+      <div class="gf-food-history" *ngIf="archivedPlans.length"><div class="gf-coach-section-title"><h3>Historial de planes</h3><span class="gf-coach-count">{{archivedPlans.length}} archivados</span></div><div class="gf-food-history-row" *ngFor="let p of archivedPlans" [class.gf-notif-focus]="p.id===requestedPlanId"><span aria-hidden="true">▤</span><div><strong>{{p.titulo}}</strong><small>{{p.creadoEn|date:'dd/MM/yyyy'}} · {{p.comidas.length}} comidas</small></div><button type="button" *ngIf="isCoach" class="btn btn-outline btn-small gf-delete-button" [disabled]="saving()" (click)="deletePlan(p)">Eliminar</button></div></div>
+    </ng-container>
+  </section>
+</div>
+
+<div class="modal-backdrop" *ngIf="dialog()" (click)="closeEditor()" role="presentation">
+ <section gfModalFocus class="modal gf-food-modal gf-food-editor" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="food-title" (click)="$event.stopPropagation()">
+   <div class="modal-top"><div><span class="eyebrow">{{selectedStudent?.clienteNombre}} / ALIMENTACIÓN</span><h2 id="food-title">{{editingPlanId!==null?'Editar plan alimenticio':'Crear plan alimenticio'}}</h2><p class="helper-text">Completa la información general y distribuye las comidas por día.</p></div><button type="button" class="modal-close" [disabled]="saving()" (click)="closeEditor()" aria-label="Cerrar">×</button></div>
+   <div class="gf-food-scroll">
+     <div class="gf-food-form-section"><h3>01 · Información del plan</h3><div class="form-grid"><div><label for="food-title-input">Nombre del plan</label><input id="food-title-input" [(ngModel)]="titulo" maxlength="120" placeholder="Ej. Plan semanal de bienestar"/></div><div><label for="food-goal">Objetivo principal</label><input id="food-goal" [(ngModel)]="objetivo" maxlength="300" placeholder="Ej. Organizar hábitos de alimentación"/></div><div class="form-span"><label for="food-notes">Indicaciones generales</label><textarea id="food-notes" rows="2" [(ngModel)]="indicaciones" maxlength="1600" placeholder="Consejos de horarios, hidratación y hábitos…"></textarea></div></div></div>
+     <div class="gf-food-form-section"><div class="gf-coach-section-title"><div><h3>02 · Comidas de la semana</h3><p class="helper-text">{{meals.length}} de 36 comidas posibles. Selecciona un día para editarlo.</p></div><button class="btn btn-soft btn-small" type="button" [disabled]="meals.length>=36" (click)="addToDay()">+ Añadir comida</button></div>
+       <div class="gf-food-week-tabs gf-food-editor-tabs" role="group" aria-label="Día para editar"><button type="button" *ngFor="let d of days; index as i" [class.active]="editDay===i+1" [attr.aria-pressed]="editDay===i+1" (click)="editDay=i+1"><strong>{{d.slice(0,3)}}</strong><span>{{editDayCount(i+1)}}</span></button></div>
+       <div class="gf-food-editor-day-head"><strong>{{days[editDay-1]}}</strong><span>{{editDayMeals.length}} comidas</span></div><div class="gf-food-copy-bar"><span>¿Usar el mismo menú en los días sin comidas?</span><button type="button" class="btn btn-outline btn-small" [disabled]="!canCopyDay" (click)="copyDayToEmptyDays()">Copiar a días vacíos</button></div>
+       <div class="gf-food-editor-rows"><div class="gf-food-editor-row" *ngFor="let x of editDayMeals; trackBy: trackMealRow"><div><label [for]="'ft-'+x.index">Momento</label><select [id]="'ft-'+x.index" [(ngModel)]="x.m.momento"><option *ngFor="let t of times" [value]="t">{{t==='REFRIGERIO'?'MERIENDA':t}}</option></select></div><div><label [for]="'fm-'+x.index">Alimentos y porciones</label><textarea [id]="'fm-'+x.index" [(ngModel)]="x.m.descripcion" maxlength="500" rows="2" placeholder="Describe alimentos, porciones y recomendaciones"></textarea></div><button type="button" class="btn btn-outline btn-small" (click)="remove(x.index)" [attr.aria-label]="'Quitar comida de '+days[editDay-1]">Quitar</button></div></div>
+       <div class="gf-coach-empty-inline" *ngIf="!editDayMeals.length"><strong>Sin comidas para {{days[editDay-1]}}</strong><p>Agrega al menos una comida en los días que desees planificar.</p><button type="button" class="btn btn-outline btn-small" (click)="addToDay()">+ Añadir al día</button></div>
+     </div>
+     <div class="alert error" *ngIf="error()" role="alert">{{error()}}</div><p class="helper-text">Estas recomendaciones generales no sustituyen una valoración clínica de nutrición.</p>
+   </div>
+   <div class="modal-footer"><span class="gf-food-draft-count">{{meals.length}} comidas distribuidas en {{days.length}} días</span><button type="button" class="btn btn-outline" [disabled]="saving()" (click)="closeEditor()">Cancelar</button><button type="button" class="btn btn-primary" [disabled]="saving()||!titulo.trim()||!objetivo.trim()||!meals.length" (click)="publish()">{{saving()?'Guardando…':(editingPlanId!==null?'Guardar cambios':'Publicar plan')}}</button></div>
+ </section>
+</div>

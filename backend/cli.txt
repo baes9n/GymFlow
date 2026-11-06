@@ -1,0 +1,12 @@
+nano ~/.config/gymflow/backend.env
+
+cd /data/Projects/GymFlow/backend
+set -a
+source ~/.config/gymflow/backend.env
+set +a
+mvn clean test
+mvn spring-boot:run
+
+cd /data/Projects/GymFlow/frontend
+npm run build
+npx ng serve --host 0.0.0.0

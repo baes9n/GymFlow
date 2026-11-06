@@ -1,0 +1,14 @@
+<div class="kiosk-screen"><header class="kiosk-bar"><span class="qr-brand">gymflow<span class="brand-dot">.</span><span class="kiosk-tag">ACCESO</span></span><a routerLink="/inicio">Volver a inicio</a></header>
+<main class="kiosk-main"><section *ngIf="!key()" class="kiosk-setup" aria-labelledby="setup-title">
+ <span class="eyebrow">CONFIGURACIÓN INICIAL</span><h1 id="setup-title">Terminal de ingreso</h1><p>Introduce la clave entregada por el administrador para autorizar esta terminal.</p>
+ <form (ngSubmit)="connect()"><label for="kiosk-secret">Clave de emparejamiento</label><input id="kiosk-secret" type="password" name="key" [(ngModel)]="keyInput" autocomplete="off" placeholder="GFT-…" required>
+ <button type="submit" class="btn btn-primary" [disabled]="!keyInput.trim()">Vincular terminal</button></form><p class="alert error" *ngIf="message()" role="alert">{{message()}}</p></section>
+<section *ngIf="key()" class="kiosk-station" aria-label="Lector QR"><span class="eyebrow">BIENVENIDO A GYMFLOW</span><h1>Escanea tu acceso</h1><p class="muted">Muestra tu código QR frente a la cámara.</p>
+<div class="kiosk-camera" [class.kiosk-camera-on]="active()"><video #camera playsinline muted autoplay aria-label="Vista de la cámara de la terminal"></video>
+ <div class="kiosk-corner tl"></div><div class="kiosk-corner tr"></div><div class="kiosk-corner bl"></div><div class="kiosk-corner br"></div>
+ <div *ngIf="!active()" class="kiosk-overlay">{{processing()?'Validando acceso…':'Cámara detenida'}}</div></div>
+<div class="kiosk-result" *ngIf="status()==='success'" role="status"><div class="kiosk-status-icon">✓</div><h2>¡Bienvenido!</h2><strong>{{result()?.nombreCliente}}</strong><p>Ingreso registrado a las {{result()?.fechaHora | date:'HH:mm'}}</p></div>
+<div class="kiosk-result error" *ngIf="status()==='error'" role="alert"><div class="kiosk-status-icon">!</div><h2>Acceso no registrado</h2><p>{{message()}}</p></div>
+<div class="kiosk-actions"><button class="btn btn-primary" (click)="start()" [disabled]="active()||processing()">{{active()?'Leyendo código…':status()==='idle'?'Activar cámara':'Siguiente ingreso'}}</button><button class="btn btn-outline" *ngIf="active()" (click)="stop()">Detener</button></div>
+<div class="kiosk-bottom"><span>¿Necesitas ayuda? Acude a recepción.</span><button class="btn-text" (click)="unpair()">Desvincular terminal</button></div>
+</section></main></div>

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="es"><head>
+  <!-- Aplicar la apariencia guardada antes de cargar los estilos para evitar destellos blancos. -->
+  <script>
+    try {
+      const a11y = JSON.parse(localStorage.getItem('gymflow:accessibility:v1') || '{}');
+      if (a11y.darkMode === true) {
+        document.documentElement.classList.add('gf-a11y-dark');
+        document.documentElement.style.colorScheme = 'dark';
+      }
+    } catch (_) { /* Las preferencias son opcionales. */ }
+  </script>
+  <meta name="referrer" content="no-referrer"><meta charset="utf-8"><title>GymFlow | Tu mejor versión empieza aquí</title><base href="/"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101b17"><link rel="icon" type="image/svg+xml" href="favicon.svg"><meta name="description" content="Entrena con propósito. Descubre rutinas, acompañamiento y membresías para avanzar a tu ritmo con GymFlow."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&amp;family=DM+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"><link rel="preconnect" href="https://images.unsplash.com" crossorigin></head><body><gf-root></gf-root></body></html>

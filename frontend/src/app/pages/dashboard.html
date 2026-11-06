@@ -1,0 +1,183 @@
+<div class="gf-dashboard-view gf-operations-view">
+  <header class="page-head gf-ops-header">
+    <div>
+      <span class="eyebrow">{{ auth.role()==='ADMIN' ? 'ADMINISTRACIÓN' : auth.role()==='ENTRENADOR' ? 'ENTRENAMIENTO' : 'MI ESPACIO' }}</span>
+      <h1>{{auth.role()==='ADMIN'?'Resumen del gimnasio':auth.role()==='ENTRENADOR'?'Mi equipo':'Hola, '+firstName}}</h1>
+    </div>
+    <span class="gf-today" *ngIf="auth.role()==='ADMIN'">{{cash?.fecha | date:'dd/MM/yyyy'}}</span>
+  </header>
+  <div *ngIf="error()" class="alert error" role="alert">{{error()}} <button type="button" class="btn btn-small btn-outline" (click)="reload()">Reintentar</button></div>
+  <div *ngIf="loading()" class="loading-state">Cargando información…</div>
+  <ng-container *ngIf="!loading() && ready()">
+    <ng-container *ngIf="auth.role()==='ADMIN'">
+      <div class="gf-ops-kpis">
+        <a routerLink="/sistema/asistencias" class="gf-ops-kpi">
+          <span class="gf-kpi-name">Ingresos hoy</span><strong>{{dayAttendance?.ingresosRegistrados ?? 0}}</strong>
+          <span class="gf-kpi-note">Registros de acceso</span><span class="gf-kpi-symbol">↗</span>
+        </a>
+        <a routerLink="/sistema/planes" class="gf-ops-kpi">
+          <span class="gf-kpi-name">Membresías vigentes</span><strong>{{totalMembers}}</strong>
+          <span class="gf-kpi-note">De {{clientCount}} clientes activos</span><span class="gf-kpi-symbol">↗</span>
+        </a>
+        <a routerLink="/sistema/caja" class="gf-ops-kpi">
+          <span class="gf-kpi-name">Efectivo recibido hoy</span><strong class="gf-money">{{(cash?.totalEfectivoUsd ?? 0) | currency:'USD'}}</strong>
+          <span class="gf-kpi-note">{{cash?.pagosEfectivo ?? 0}} cobros registrados</span><span class="gf-kpi-symbol">↗</span>
+        </a>
+        <a routerLink="/sistema/terminales" class="gf-ops-kpi">
+          <span class="gf-kpi-name">Terminales QR activas</span><strong>{{activeTerminals}}</strong>
+          <span class="gf-kpi-note">{{terminals.length}} configuradas</span><span class="gf-kpi-symbol">↗</span>
+        </a>
+      </div>
+      <div class="gf-ops-grid">
+        <section class="panel gf-ops-access" aria-labelledby="gf-access-title">
+          <div class="panel-head"><div><h2 id="gf-access-title">Últimos accesos</h2><small class="subtle">Entradas registradas por las terminales y recepción</small></div><a class="text-link" routerLink="/sistema/asistencias">Ver ingresos</a></div>
+          <div class="gf-ops-tablewrap">
+            <table class="gf-ops-table"><thead><tr><th>Cliente</th><th>Hora</th><th>Tipo</th></tr></thead><tbody>
+              <tr *ngFor="let item of accessRows">
+                <td><span class="gf-person-symbol">{{clientName(item.clienteId).slice(0,1).toUpperCase()}}</span><strong>{{clientName(item.clienteId)}}</strong></td>
+                <td>{{item.fechaHora | date:'dd MMM · HH:mm'}}</td>
+                <td><span class="gf-access-tag" [class.manual]="item.origen!=='QR'">{{item.origen==='QR'?'QR':'Recepción'}}</span></td>
+              </tr>
+              <tr *ngIf="accessRows.length===0"><td colspan="3" class="gf-ops-empty">Aún no hay accesos registrados.</td></tr>
+            </tbody></table>
+          </div>
+          <div class="gf-ops-payments">
+            <div class="gf-ops-payments-head"><h3>Cobros recientes</h3><a class="text-link" routerLink="/sistema/caja">Ver historial</a></div>
+            <div class="gf-ops-payment-row" *ngFor="let pago of payments.slice(0,3)">
+              <span class="gf-payment-symbol" [class.rejected]="pago.estado!=='APROBADO'">{{pago.estado==='APROBADO'?'✓':'!'}}</span>
+              <span class="gf-payment-main"><strong>{{clientName(pago.clienteId)}}</strong><small>{{pago.metodoPago==='EFECTIVO'?'Efectivo':pago.metodoPago==='TARJETA_PRUEBA'?'Tarjeta de prueba':'Simulación'}} · {{pago.procesadoEn | date:'dd MMM · HH:mm'}}</small></span>
+              <strong class="gf-payment-amount">{{pago.importeUsd | currency:'USD'}}</strong>
+            </div>
+            <div *ngIf="payments.length===0" class="subtle gf-payment-empty">Sin movimientos registrados.</div>
+          </div>
+        </section>
+        <div class="gf-ops-right">
+          <section class="panel gf-ops-revenue" aria-labelledby="gf-revenue-title">
+            <div class="panel-head"><h2 id="gf-revenue-title">Movimientos de hoy</h2><a class="text-link" routerLink="/sistema/caja">Ir a caja</a></div>
+            <div class="gf-revenue-split">
+              <div><span class="subtle">Efectivo en caja</span><strong>{{(cash?.totalEfectivoUsd ?? 0) | currency:'USD'}}</strong><small>{{cash?.pagosEfectivo ?? 0}} operaciones</small></div>
+              <div><span class="subtle">Tarjetas de prueba</span><strong>{{(cash?.totalTarjetaPruebaUsd ?? 0) | currency:'USD'}}</strong><small>Solo simulación</small></div>
+            </div>
+          </section>
+          <section class="panel gf-ops-memberships" aria-labelledby="gf-tiers-title">
+            <div class="panel-head"><h2 id="gf-tiers-title">Clientes por membresía</h2><a class="text-link" routerLink="/sistema/planes">Membresías</a></div>
+            <div class="gf-ops-tiers">
+              <div class="gf-tier-row"><span>Basic</span><div class="gf-tier-track"><span [style.width.%]="memberPercent(members.BASIC || 0)"></span></div><strong>{{members.BASIC || 0}}</strong></div>
+              <div class="gf-tier-row"><span>Plus</span><div class="gf-tier-track"><span [style.width.%]="memberPercent(members.PLUS || 0)"></span></div><strong>{{members.PLUS || 0}}</strong></div>
+              <div class="gf-tier-row"><span>Premium</span><div class="gf-tier-track"><span [style.width.%]="memberPercent(members.PREMIUM || 0)"></span></div><strong>{{members.PREMIUM || 0}}</strong></div>
+              <div class="gf-tier-row" *ngIf="members.LEGACY"><span>Otras</span><div class="gf-tier-track"><span [style.width.%]="memberPercent(members.LEGACY)"></span></div><strong>{{members.LEGACY}}</strong></div>
+            </div>
+          </section>
+          <section class="gf-ops-alerts" aria-label="Asuntos pendientes">
+            <a *ngIf="!activeTerminals" routerLink="/sistema/terminales" class="gf-ops-warning"><span>!</span><div><strong>Sin terminal de acceso activa</strong><small>Configura un lector QR para el ingreso autónomo.</small></div><span>↗</span></a>
+            <a *ngIf="missingBilling" routerLink="/sistema/usuarios" class="gf-ops-warning"><span>!</span><div><strong>{{missingBilling}} fichas de clientes incompletas</strong><small>Faltan datos de identificación o facturación.</small></div><span>↗</span></a>
+            <div *ngIf="activeTerminals && !missingBilling" class="gf-ops-ok"><span>✓</span><span>Terminales disponibles y fichas de clientes al día.</span></div>
+          </section>
+        </div>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="auth.role()==='ENTRENADOR'">
+      <section class="gf-coach-home-intro"><div><span class="eyebrow">ESPACIO DE ENTRENAMIENTO</span><h2>Tu trabajo, en un solo lugar.</h2><p>Organiza entrenamientos, revisa el avance de tus alumnos y prepara planes alimenticios sin saltar entre formularios.</p></div><a routerLink="/sistema/rutinas" class="btn btn-primary">Gestionar rutinas ↗</a></section>
+      <div class="gf-coach-kpis gf-coach-dashboard-kpis"><a routerLink="/sistema/alumnos" class="gf-coach-kpi"><span class="gf-coach-kpi-icon" aria-hidden="true">◎</span><span><small>Alumnos a cargo</small><strong>{{trainersClients}}</strong><em>Ver seguimiento ↗</em></span></a><a routerLink="/sistema/rutinas" class="gf-coach-kpi"><span class="gf-coach-kpi-icon" aria-hidden="true">▤</span><span><small>Rutinas creadas</small><strong>{{trainersRoutines}}</strong><em>Administrar biblioteca ↗</em></span></a><a routerLink="/sistema/rutinas" [queryParams]="{tab:'ejercicios'}" class="gf-coach-kpi"><span class="gf-coach-kpi-icon" aria-hidden="true">◈</span><span><small>Ejercicios</small><strong>{{trainersExercises}}</strong><em>Explorar catálogo ↗</em></span></a></div>
+      <div class="gf-coach-home-shortcuts"><div class="gf-coach-section-title"><h3>Accesos de trabajo</h3><span class="gf-coach-count">Elige una tarea</span></div><div><a routerLink="/sistema/alumnos"><span class="gf-coach-shortcut-symbol">01</span><strong>Mis alumnos</strong><small>Progreso, historial y evaluaciones</small><span aria-hidden="true">↗</span></a><a routerLink="/sistema/rutinas"><span class="gf-coach-shortcut-symbol">02</span><strong>Rutinas y ejercicios</strong><small>Buscar, editar y asignar entrenamientos</small><span aria-hidden="true">↗</span></a><a routerLink="/sistema/alimentacion"><span class="gf-coach-shortcut-symbol">03</span><strong>Planificación alimenticia</strong><small>Menús semanales para clientes Premium</small><span aria-hidden="true">↗</span></a></div></div>
+    </ng-container>
+
+    <ng-container *ngIf="auth.role()==='CLIENTE'">
+      <div class="gf-client-dashboard">
+        <section class="gf-client-membership" [class.gf-client-membership-expired]="!memberIsActive" aria-label="Estado de la membresía">
+          <div class="gf-client-member-details">
+            <span class="gf-client-tier-label">{{memberIsActive ? 'MEMBRESÍA ACTIVA' : 'MEMBRESÍA'}}</span>
+            <strong>{{tierLabel}}</strong>
+            <span *ngIf="memberIsActive && membership">Vigente hasta {{membership.venceEn | date:'dd MMM yyyy'}} · {{daysRemaining}} días restantes</span>
+            <span *ngIf="!memberIsActive">{{membership ? 'Tu membresía no está vigente' : 'Aún no tienes una membresía contratada'}}</span>
+          </div>
+          <a routerLink="/sistema/planes" class="gf-client-member-action">{{memberIsActive ? 'Ver mi plan' : 'Elegir membresía'}} <span aria-hidden="true">↗</span></a>
+        </section>
+
+        <div class="gf-client-layout">
+          <div class="gf-client-access-column">
+            <gf-client-qr-card *ngIf="memberIsActive"></gf-client-qr-card>
+            <section *ngIf="!memberIsActive" class="gf-client-qr-card gf-client-no-access" aria-label="Acceso no disponible">
+              <span class="gf-client-section-kicker">ENTRADA AL GIMNASIO</span>
+              <div class="gf-client-no-access-mark" aria-hidden="true">▦</div>
+              <h2>Activa tu acceso</h2>
+              <p>Contrata una membresía para disponer de tu código QR de entrada.</p>
+              <a routerLink="/sistema/planes" class="btn btn-primary">Explorar membresías</a>
+            </section>
+            <a class="gf-client-access-history" routerLink="/sistema/asistencias"><span>Mis asistencias</span><span aria-hidden="true">↗</span></a>
+          </div>
+
+          <div class="gf-client-info-column">
+            <section class="gf-client-metrics" aria-label="Tu actividad en cifras">
+              <a routerLink="/sistema/asistencias" class="gf-client-metric">
+                <span>Visitas este mes</span><strong>{{myAttendance?.asistenciasEsteMes ?? 0}}</strong><small>Ingresos registrados</small>
+              </a>
+              <a *ngIf="hasTrainer" routerLink="/sistema/progreso" class="gf-client-metric">
+                <span>Sesiones completadas</span><strong>{{workoutSummary?.sesionesCompletadas ?? 0}}</strong><small>Tu actividad deportiva</small>
+              </a>
+              <a *ngIf="hasTrainer" routerLink="/sistema/rutinas" class="gf-client-metric">
+                <span>Rutinas vigentes</span><strong>{{activeRoutines.length}}</strong><small>Asignadas por tu entrenador</small>
+              </a>
+              <a *ngIf="!hasTrainer" routerLink="/sistema/asistencias" class="gf-client-metric gf-client-last-visit">
+                <span>Último ingreso</span><strong>{{myAttendance?.ultimaAsistencia ? (myAttendance?.ultimaAsistencia | date:'dd MMM') : '—'}}</strong>
+                <small>{{myAttendance?.ultimaAsistencia ? (myAttendance?.ultimaAsistencia | date:'HH:mm') : 'Aún no hay registros'}}</small>
+              </a>
+              <a *ngIf="!hasTrainer" routerLink="/sistema/planes" class="gf-client-metric">
+                <span>Días restantes</span><strong>{{daysRemaining}}</strong><small>De tu membresía</small>
+              </a>
+            </section>
+
+            <div class="gf-client-content-grid" [class.gf-client-premium-grid]="isPremium">
+              <section *ngIf="!hasTrainer" class="gf-client-feature-panel gf-client-basic-panel">
+                <div class="gf-client-feature-title"><div><span class="gf-client-section-kicker">TU ACTIVIDAD</span><h2>Todo listo para tu visita</h2></div><span class="gf-client-feature-symbol" aria-hidden="true">✓</span></div>
+                <p *ngIf="memberIsActive">Utiliza tu QR al entrar. Cada acceso quedará registrado automáticamente en tu historial.</p>
+                <p *ngIf="!memberIsActive">Al activar tu membresía podrás mostrar tu QR aquí y consultar las visitas registradas.</p>
+                <a routerLink="/sistema/asistencias" class="gf-client-inline-link">Consultar asistencias <span aria-hidden="true">↗</span></a>
+              </section>
+
+              <section *ngIf="hasTrainer" class="gf-client-feature-panel gf-client-routine-panel">
+                <div class="gf-client-feature-title"><div><span class="gf-client-section-kicker">ENTRENAMIENTO</span><h2>Tu próxima rutina</h2></div><a routerLink="/sistema/rutinas" class="gf-client-inline-link">Ver todas <span aria-hidden="true">↗</span></a></div>
+                <ng-container *ngIf="nextRoutine as assignment; else gfClientNoRoutine">
+                  <div class="gf-client-routine-name"><strong>{{assignment.rutina.nombre}}</strong><span>{{assignment.rutina.ejercicios.length}} ejercicios</span></div>
+                  <div class="gf-client-exercise-preview" *ngFor="let exercise of assignment.rutina.ejercicios.slice(0,3)">
+                    <span class="gf-client-exercise-dot" aria-hidden="true"></span><span>{{exercise.nombreEjercicio}}</span><small>{{exercise.seriesObjetivo}} × {{exercise.repsObjetivo}}</small>
+                  </div>
+                  <a class="gf-client-feature-cta" routerLink="/sistema/rutinas">Abrir entrenamiento <span aria-hidden="true">↗</span></a>
+                </ng-container>
+                <ng-template #gfClientNoRoutine><p>Tu entrenador todavía no ha asignado una rutina. Aparecerá aquí en cuanto esté disponible.</p><a routerLink="/sistema/rutinas" class="gf-client-inline-link">Ir a entrenamientos <span aria-hidden="true">↗</span></a></ng-template>
+                <p *ngIf="workoutAccess && !workoutAccess.permitido" class="gf-client-training-note">Para iniciar un entrenamiento, primero registra tu ingreso mediante QR.</p>
+              </section>
+
+              <section *ngIf="isPremium" class="gf-client-feature-panel gf-client-food-panel">
+                <div class="gf-client-feature-title"><div><span class="gf-client-section-kicker">ALIMENTACIÓN</span><h2>Tu plan de hoy</h2></div><a routerLink="/sistema/alimentacion" class="gf-client-inline-link">Ver semana <span aria-hidden="true">↗</span></a></div>
+                <ng-container *ngIf="foodPlan as food; else gfClientNoFood">
+                  <p class="gf-client-plan-title">{{food.titulo}}</p>
+                  <div class="gf-client-meal-preview" *ngFor="let meal of todayMeals">
+                    <span>{{meal.momento | titlecase}}</span><strong>{{meal.descripcion}}</strong>
+                  </div>
+                  <p class="gf-client-no-meals" *ngIf="todayMeals.length === 0">El plan no tiene comidas asignadas para hoy.</p>
+                </ng-container>
+                <ng-template #gfClientNoFood><p>Tu entrenador aún no ha publicado un plan alimenticio.</p></ng-template>
+              </section>
+
+              <section *ngIf="!isPremium" class="gf-client-feature-panel gf-client-access-panel">
+                <div class="gf-client-feature-title"><div><span class="gf-client-section-kicker">SEGUIMIENTO</span><h2>{{hasTrainer ? 'Tu evolución' : 'Control de visitas'}}</h2></div></div>
+                <p *ngIf="hasTrainer">{{workoutSummary?.sesionesCompletadas ?? 0}} entrenamientos completados. Consulta tu historial y los detalles de cada sesión.</p>
+                <p *ngIf="!hasTrainer">{{myAttendance?.totalAsistencias ?? 0}} visitas registradas desde tu primera entrada.</p>
+                <a [routerLink]="hasTrainer ? '/sistema/progreso' : '/sistema/asistencias'" class="gf-client-inline-link">{{hasTrainer ? 'Ver mi progreso' : 'Ver mis ingresos'}} <span aria-hidden="true">↗</span></a>
+              </section>
+            </div>
+
+            <nav class="gf-client-shortcuts" aria-label="Accesos rápidos">
+              <a routerLink="/sistema/planes">Membresía <span aria-hidden="true">↗</span></a>
+              <a *ngIf="hasTrainer" routerLink="/sistema/progreso">Progreso <span aria-hidden="true">↗</span></a>
+              <a *ngIf="isPremium" routerLink="/sistema/premium">Evaluaciones ({{evaluationsCount}}) <span aria-hidden="true">↗</span></a>
+              <a routerLink="/sistema/perfil">Mi perfil <span aria-hidden="true">↗</span></a>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </ng-container>
+</div>

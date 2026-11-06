@@ -1,0 +1,55 @@
+<article id="printable-receipt" class="invoice-paper" aria-label="Comprobante comercial de pago">
+  <header class="invoice-topline">
+    <div class="invoice-branding"><span class="invoice-mark">G</span><div><strong>{{receipt.emisorNombre || 'GymFlow'}}</strong><small>{{receipt.emisorRazonSocial || 'Centro de entrenamiento'}}</small></div></div>
+    <div class="invoice-document-kind"><span>DOCUMENTO COMERCIAL</span><h2>Comprobante<br>de venta</h2></div>
+  </header>
+
+  <section class="invoice-intro">
+    <div class="invoice-identity">
+      <span class="invoice-label">ESTABLECIMIENTO</span>
+      <strong>{{receipt.emisorNombre || 'GymFlow'}}</strong>
+      <p *ngIf="receipt.emisorRuc">RUC {{receipt.emisorRuc}}</p>
+      <p *ngIf="receipt.emisorDireccion">{{receipt.emisorDireccion}}<span *ngIf="receipt.emisorCiudad"> · {{receipt.emisorCiudad}}</span></p>
+      <p *ngIf="receipt.emisorTelefono">Tel. {{receipt.emisorTelefono}}</p>
+      <p *ngIf="receipt.emisorCorreo">{{receipt.emisorCorreo}}</p>
+    </div>
+    <div class="invoice-metadata">
+      <div><span>Fecha de emisión</span><strong>{{receipt.procesadoEn | date:'dd/MM/yyyy'}}</strong></div>
+      <div><span>Hora</span><strong>{{receipt.procesadoEn | date:'HH:mm'}}</strong></div>
+      <div class="invoice-number"><span>Referencia</span><strong>{{receipt.referencia}}</strong></div>
+      <div><span>Estado</span><strong class="invoice-paid">{{receipt.resultado === 'APROBADO'?'Pagado':receipt.resultado}}</strong></div>
+    </div>
+  </section>
+
+  <section class="invoice-customer">
+    <span class="invoice-label">FACTURADO A</span>
+    <div class="invoice-customer-grid">
+      <div><strong>{{receipt.compradorNombre || 'Consumidor final'}}</strong><p *ngIf="receipt.compradorDocumento">Identificación: {{receipt.compradorDocumento}}</p></div>
+      <div><p *ngIf="receipt.compradorDireccion">{{receipt.compradorDireccion}}</p><p *ngIf="receipt.compradorCiudad">{{receipt.compradorCiudad}}</p></div>
+    </div>
+  </section>
+
+  <section class="invoice-detail">
+    <span class="invoice-label">DETALLE DE LA COMPRA</span>
+    <table class="invoice-table"><thead><tr><th>Descripción</th><th class="numeric">Cantidad</th><th class="numeric">P. unitario</th><th class="numeric">Total</th></tr></thead>
+      <tbody><tr><td><strong>{{receipt.planNombre}}</strong><span>{{receipt.concepto || 'Membresía de gimnasio'}}</span></td><td class="numeric">1</td><td class="numeric">{{receipt.importeUsd | currency:'USD'}}</td><td class="numeric"><strong>{{receipt.importeUsd | currency:'USD'}}</strong></td></tr></tbody></table>
+  </section>
+
+  <section class="invoice-bottom">
+    <div class="invoice-payment-details"><span class="invoice-label">INFORMACIÓN DEL PAGO</span>
+      <div><span>Método</span><strong>{{paymentLabel}}</strong></div>
+      <div *ngIf="receipt.tarjetaUltimos4"><span>Tarjeta</span><strong>•••• {{receipt.tarjetaUltimos4}}</strong></div>
+      <div *ngIf="receipt.recibidoUsd != null"><span>Efectivo recibido</span><strong>{{receipt.recibidoUsd | currency:'USD'}}</strong></div>
+      <div *ngIf="receipt.cambioUsd != null"><span>Cambio</span><strong>{{receipt.cambioUsd | currency:'USD'}}</strong></div>
+      <div *ngIf="receipt.cajeroId"><span>Atendido por</span><strong>{{receipt.cajeroNombre || 'Recepción'}}</strong></div>
+    </div>
+    <div class="invoice-summary"><div class="invoice-subtotal"><span>Subtotal registrado</span><strong>{{receipt.importeUsd | currency:'USD'}}</strong></div><div class="invoice-total"><span>TOTAL PAGADO</span><strong>{{receipt.importeUsd | currency:'USD'}}</strong></div><small>Valores en dólares estadounidenses (USD).</small></div>
+  </section>
+
+  <footer class="invoice-foot">
+    <div class="invoice-thanks"><strong>Gracias por confiar en nosotros.</strong><span>Conserva este documento como constancia de tu pago.</span></div>
+    <p>Comprobante comercial interno. No constituye factura electrónica autorizada ni documento tributario válido ante el SRI. No se desglosan impuestos.</p>
+    <p *ngIf="!receipt.datosHistoricos" class="invoice-legacy">El registro es anterior a la actualización; algunos datos del cliente pueden reflejar su información actual.</p>
+    <div class="invoice-footline"><span>GYMFLOW · COMPROBANTE DE VENTA</span><span>{{receipt.referencia}}</span></div>
+  </footer>
+</article>

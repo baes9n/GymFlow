@@ -1,0 +1,25 @@
+<section class="gf-client-qr-card" aria-labelledby="gf-client-qr-heading">
+  <div class="gf-client-qr-heading">
+    <div>
+      <span class="gf-client-section-kicker">ENTRADA AL GIMNASIO</span>
+      <h2 id="gf-client-qr-heading">Tu acceso QR</h2>
+    </div>
+    <span class="gf-client-qr-indicator" [class.gf-client-qr-offline]="remaining()===0">
+      <span aria-hidden="true"></span>{{remaining()>0?'Disponible':'Actualizando'}}
+    </span>
+  </div>
+  <div class="gf-client-qr-stage" [attr.aria-busy]="busy()">
+    <img *ngIf="credential() && remaining()>0" class="gf-client-qr-image" [src]="qrSrc"
+         alt="Código QR temporal de acceso al gimnasio" width="214" height="214" />
+    <div *ngIf="!(credential() && remaining()>0)" class="gf-client-qr-placeholder" role="status">
+      <span aria-hidden="true">▦</span>
+      <strong>{{error()?'Código no disponible':'Preparando acceso…'}}</strong>
+    </div>
+  </div>
+  <div class="gf-client-qr-bottom">
+    <p *ngIf="remaining()>0" class="gf-client-qr-timer" aria-live="off">Se renueva automáticamente · {{remaining()}} s</p>
+    <p *ngIf="error()" class="gf-client-qr-error" role="alert">{{error()}}</p>
+    <button *ngIf="error() && !busy()" type="button" class="btn btn-small btn-outline" (click)="refresh()">Reintentar</button>
+    <p class="gf-client-qr-hint">Muestra este código al lector de la entrada.</p>
+  </div>
+</section>
