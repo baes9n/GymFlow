@@ -14,7 +14,9 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 
 RUN groupadd --system gymflow && \
-    useradd --system --gid gymflow gymflow
+    useradd --system --gid gymflow gymflow && \
+    (getent group 1000 >/dev/null || groupadd --gid 1000 render-secrets) && \
+    usermod -aG 1000 gymflow
 
 COPY --from=builder --chown=gymflow:gymflow \
     /build/target/backend-0.1.0-SNAPSHOT.jar /app/app.jar
